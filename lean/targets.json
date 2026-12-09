@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220919-1306-LonigroChruscinskiTwoClassicalDephasingMUB",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For the finite system and bath described in the assumptions, define the joint Hamiltonian, unitary evolution and Lüders measurement update by the following formulas.\n\n$$\n\\begin{aligned}\nH &= \\sum_j E_j\\otimes H_j, \\qquad U(s)=\\exp(-isH),\\\\\n\\mathcal U_s(X)&=U(s)XU(s)^\\dagger,\\\\\n\\mathcal L_x(X)&=(P_x\\otimes I_m)X(P_x\\otimes I_m).\n\\end{aligned}\n$$\n\nThe one- and two-time laws from equation (2) are given by the joint traces\n\n$$\n\\begin{aligned}\np_1(y,t)&=\\operatorname{tr}\\!\\left[\\mathcal L_y\\mathcal U_{t-t_0}(\\rho\\otimes\\sigma)\\right],\\\\\np_2(y,t_2;x,t_1)&=\\operatorname{tr}\\!\\left[\n\\mathcal L_y\\mathcal U_{t_2-t_1}\\mathcal L_x\\mathcal U_{t_1-t_0}(\\rho\\otimes\\sigma)\n\\right].\n\\end{aligned}\n$$\n\nAssume two-classicality. For every $t_0\\le t_1\\le t_2$, the one-time law is normalized and the two-time law has both prescribed marginals.\n\n$$\n\\begin{aligned}\n\\sum_x p_1(x,t_1)&=1,\\\\\n\\sum_x p_2(y,t_2;x,t_1)&=p_1(y,t_2) \\qquad \\text{for every }y,\\\\\n\\sum_y p_2(y,t_2;x,t_1)&=p_1(x,t_1) \\qquad \\text{for every }x.\n\\end{aligned}\n$$\n\nAssume also genuine two-time dependence. There exist fixed outcomes $x,y$ and two ordered pairs $(t_1,t_2)$ and $(t_1^\\prime,t_2^\\prime)$, each at or after $t_0$, such that $p_2(y,t_2;x,t_1)\\ne p_2(y,t_2^\\prime;x,t_1^\\prime)$.\n\nMust the measurement basis and the dephasing basis be mutually unbiased for every such protocol, as expressed by the following condition?\n\n$$\n|\\langle e_j,v_x\\rangle|^2=|V_{jx}|^2=\\frac1d\n\\qquad (0\\le j,x<d).\n$$",
+          "title": "Lonigro–Chruściński conjecture on mutual unbiasedness in finite-dimensional two-classical dephasing",
+          "value": "The question tests whether two-time consistency with nonconstant statistics requires uniform overlap across the entire dephasing basis."
+        },
+        "zh": {
+          "statement": "对于假设中给出的有限维系统和环境，按下式定义联合哈密顿量、酉演化与 Lüders 测量更新。\n\n$$\n\\begin{aligned}\nH &= \\sum_j E_j\\otimes H_j, \\qquad U(s)=\\exp(-isH),\\\\\n\\mathcal U_s(X)&=U(s)XU(s)^\\dagger,\\\\\n\\mathcal L_x(X)&=(P_x\\otimes I_m)X(P_x\\otimes I_m).\n\\end{aligned}\n$$\n\n论文式 (2) 的单时刻与双时刻概率由下列联合迹给出。\n\n$$\n\\begin{aligned}\np_1(y,t)&=\\operatorname{tr}\\!\\left[\\mathcal L_y\\mathcal U_{t-t_0}(\\rho\\otimes\\sigma)\\right],\\\\\np_2(y,t_2;x,t_1)&=\\operatorname{tr}\\!\\left[\n\\mathcal L_y\\mathcal U_{t_2-t_1}\\mathcal L_x\\mathcal U_{t_1-t_0}(\\rho\\otimes\\sigma)\n\\right].\n\\end{aligned}\n$$\n\n假设该过程具有二阶经典性。对每组 $t_0\\le t_1\\le t_2$，单时刻分布均归一化，且双时刻分布的两个边缘分布分别等于对应的单时刻分布。\n\n$$\n\\begin{aligned}\n\\sum_x p_1(x,t_1)&=1,\\\\\n\\sum_x p_2(y,t_2;x,t_1)&=p_1(y,t_2) \\qquad y=0,\\ldots,d-1,\\\\\n\\sum_y p_2(y,t_2;x,t_1)&=p_1(x,t_1) \\qquad x=0,\\ldots,d-1.\n\\end{aligned}\n$$\n\n再假设双时刻概率确实随时间变化。存在固定的结果 $x,y$ 以及两组有序时刻 $(t_1,t_2)$ 与 $(t_1^\\prime,t_2^\\prime)$，各时刻均不早于 $t_0$，使得 $p_2(y,t_2;x,t_1)\\ne p_2(y,t_2^\\prime;x,t_1^\\prime)$。\n\n每个满足这些条件的过程，其测量基与退相干基是否必定互无偏，即是否总有下列等式？\n\n$$\n|\\langle e_j,v_x\\rangle|^2=|V_{jx}|^2=\\frac1d\n\\qquad (0\\le j,x<d)\n$$",
+          "title": "Lonigro–Chruściński 有限维二阶经典退相干的互无偏性猜想",
+          "value": "这个问题考察双时刻概率既随时间变化又满足边缘一致性时，测量基是否必须在整个退相干基上具有均匀的平方重叠。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Davide Lonigro",
+          "Dariusz Chruściński"
+        ],
+        "locator": "arXiv:2211.02014v2, §3.2, p. 11, paragraph immediately following the proof of Proposition 3.3, beginning “It may be conjectured that this is the only measurement choice yielding a genuinely time-dependent 2-classical process”. The phase-modified Fourier family and its squared overlaps are in (32)–(33), p. 9.",
+        "path": "README.md",
+        "prior_credit": "Lonigro and Chruściński prove two-classicality for an initially diagonal system state measured in the family (32) in Proposition 3.3. Proposition 3.2 gives a conditional qubit classification, and Proposition 3.4 gives sufficient conditions for a maximally mixed input. The necessity question on p. 11 is posed as a conjecture.",
+        "revision": "85fad3d8def86993f74474914ade71b338075d16",
+        "sha256": "1354d32478e286e8a46bd15294a88d3e6d952c5bd8e31cf87930a78ea2c2768d"
+      },
+      "state": "preparing",
+      "target_digest": "c63913c1251b617fef79b67fbea87083d7e31d7523f1bd1bc0dbe6c8bffd3446"
+    }
+  }
 }
