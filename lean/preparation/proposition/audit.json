@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Dimension one has only the uniform system density and cannot satisfy the nonuniform preparation hypothesis.",
+      "clause": "domains",
+      "conclusion": "The domains recover the paper’s general finite system coupled to a possibly infinite dimensional bath.",
+      "definitions": "The bath instances give a complex inner product and completeness. Finite indices label the fixed system coordinates.",
+      "dependencies": "Section One allows an infinite dimensional bath, and Section Three dot Two specifies the finite system coordinates.",
+      "hypotheses": "The positive system dimension is explicit and the bath space satisfies the complete complex inner product space axioms.",
+      "nonvacuity": "Finite systems of dimension at least two admit nonuniform diagonal states, and the bath can be finite or infinite dimensional.",
+      "quantifiers": "The target ranges over every positive finite system dimension and every bath represented by a complex Hilbert space type.",
+      "scope_and_credit": "Davide Lonigro and Dariusz Chruściński specify the system and bath domains in the original paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero weights allow finite rank densities. A positive trace class operator has at most countably many positive eigenvalues counted with multiplicity.",
+      "clause": "bath-density",
+      "conclusion": "The same trace-one bath operator supplies the bath factor in the product preparation for all interventions and times.",
+      "definitions": "The bath state is the trace norm sum of the weighted rank-one operators of the ensemble vectors.",
+      "dependencies": "The trace class spectral representation and continuity of the trace pair the ensemble with the measurement law of Equation Two.",
+      "hypotheses": "Weights are real and nonnegative with sum one. The norm condition applies to every vector carrying a positive weight.",
+      "nonvacuity": "A pure bath state can be represented by one unit vector of weight one, with all other weights zero.",
+      "quantifiers": "A countable bath ensemble is fixed before the time quantifiers, with a positivity condition for every weight.",
+      "scope_and_credit": "The ensemble is a coordinate representation of the original authors’ bath density, including the baths permitted in Section One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each sector acts as the identity at zero duration, and negative times give the inverse of the positive-time evolution.",
+      "clause": "block-evolution",
+      "conclusion": "The group of operators represents a time-independent self-adjoint generator and yields the homogeneous sector propagators.",
+      "definitions": "Identity, composition, isometry, and continuity on each bath vector give a strongly continuous unitary group in each sector.",
+      "dependencies": "Stone’s theorem gives the generator correspondence. Equations Nine and Ten give the associated controlled joint propagator.",
+      "hypotheses": "The operators are complex linear and have inverses at opposite times, so the isometries are surjective and unitary.",
+      "nonvacuity": "Finite Hermitian matrices give admissible groups, and the formulation also admits groups with unbounded self-adjoint generators.",
+      "quantifiers": "One operator family is fixed for the experiment, with laws universal in the sector, the real times, and the input vectors.",
+      "scope_and_credit": "The paper adopts the homogeneous Hamiltonian setting in its first footnote and specifies the self-adjoint blocks in Equation Nine.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero diagonal entries are allowed, and at dimension one normalization gives the excluded maximally mixed state.",
+      "clause": "system-density",
+      "conclusion": "The conditions give the diagonal preparation of Proposition Three dot Three with the conjecture’s explicit exception.",
+      "definitions": "The system state is represented by its real diagonal entries. The uniform diagonal corresponds to the maximally mixed state.",
+      "dependencies": "The product preparation in Equation Two pairs the diagonal weights with the same bath ensemble before the first intervention.",
+      "hypotheses": "All system weights are nonnegative and sum to one. The whole vector differs from the vector of uniform weights.",
+      "nonvacuity": "A three-level diagonal with weights one half, one third, and one sixth satisfies the preparation condition.",
+      "quantifiers": "One diagonal system weight vector and one preparation time are fixed for both marginal tests and the time dependence witness.",
+      "scope_and_credit": "The original authors use diagonal preparation in their sufficiency result and exclude maximum mixing in the subsequent conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Commuting projector families give constant statistics in the paper. One noncommuting pair satisfies the recorded condition.",
+      "clause": "measurement",
+      "conclusion": "The compatibility predicate records the necessary condition for genuine time dependence stated after Equation Twenty.",
+      "definitions": "The outer product of a unitary column gives the measurement projector. A coordinate projector has a single unit diagonal entry.",
+      "dependencies": "The rank-one bases in Section Three dot Two and the discussion after Equation Twenty supply the projector interpretation.",
+      "hypotheses": "The unitary matrix supplies a complete rank-one projective measurement, and a pair of projectors differs under reversing the product order.",
+      "nonvacuity": "A measurement can mix two dephasing coordinates and thereby furnish a noncommuting pair while a third coordinate stays fixed.",
+      "quantifiers": "A single unitary matrix is fixed throughout the experiment. The noncommutation condition is existential in the two projector indices.",
+      "scope_and_credit": "The original authors identify noncommutation of the two projector families as necessary for time dependence in their setting.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A sector contributes zero when its preparation weight or overlap vanishes. Unitarity and normalized preparation give total probability one.",
+      "clause": "one-time-law",
+      "conclusion": "The one-time probability is real and independent of time, and supplies the right-hand side of each corresponding marginal equality.",
+      "definitions": "The squared modulus of a matrix entry is the probability of that outcome for a prepared dephasing basis vector.",
+      "dependencies": "This expression specializes Equation Two to one intervention using the diagonal preparation and the controlled propagator.",
+      "hypotheses": "The product bath state has unit trace and the evolution in each sector preserves it.",
+      "nonvacuity": "Every diagonal density and every unitary measurement gives a well-defined distribution for one measurement.",
+      "quantifiers": "For each measurement outcome the finite sum ranges over all dephasing coordinates and is the same for every measurement time.",
+      "scope_and_credit": "The authors define the joint trace law, whose one-time coordinate form is used for this diagonal preparation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero intervening duration, the group identity and orthogonality of measurement columns give a zero joint probability for distinct outcomes.",
+      "clause": "two-time-law",
+      "conclusion": "The result is the intervened joint probability for the first outcome followed by the second with continued bath evolution.",
+      "definitions": "The first Born weight multiplies a squared bath norm. Inside the norm the coefficient uses the conjugated final column and the first measurement column.",
+      "dependencies": "The two Lüders operations of Equation Two give this expansion with the controlled evolution and the convergent bath ensemble.",
+      "hypotheses": "Each bath vector propagates in its initial sector before the first intervention, then in each sector of the post-measurement amplitude.",
+      "nonvacuity": "The inside amplitude operator has norm at most one by the triangle and Cauchy–Schwarz inequalities, so the bath average converges.",
+      "quantifiers": "For each pair of times and pair of outcomes the law sums over all initial system sectors and bath ensemble indices.",
+      "scope_and_credit": "Davide Lonigro and Dariusz Chruściński define the law by two interventions on the system and propagation of the joint state.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weak ordering includes coincident interventions and allows the first intervention at the initial time.",
+      "clause": "marginal-consistency",
+      "conclusion": "The three conjuncts enforce the required normalization and both deletion identities before applying the necessity statement.",
+      "definitions": "Two-classicality is Kolmogorov consistency through two interventions, including one-time normalization.",
+      "dependencies": "Equation Three gives the consistency condition and Equation Thirty-eight records the marginal over the final outcome.",
+      "hypotheses": "Both interventions occur at or after the common preparation time and each marginal compares probabilities for the retained outcome.",
+      "nonvacuity": "Proposition Three dot Three supplies consistent protocols with diagonal preparation, including examples with time variation.",
+      "quantifiers": "The normalization and both marginals hold at every ordered pair. Each marginal holds for every retained outcome.",
+      "scope_and_credit": "The authors prove sufficiency of the specified family and then pose the corresponding necessity question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Identical pairs give equal probabilities. A schedule with its first intervention at preparation is admissible.",
+      "clause": "time-dependence",
+      "conclusion": "The inequality selects protocols with time-varying joint statistics through two interventions.",
+      "definitions": "Genuine time dependence is witnessed by unequal two-time values at two ordered measurement schedules.",
+      "dependencies": "The one-time law is stationary for diagonal preparation, so variation through two interventions is detected by the joint law.",
+      "hypotheses": "Each schedule is bounded below by one preparation time and the first intervention precedes or equals the second within each schedule.",
+      "nonvacuity": "The fixed three-level example has different probabilities for the same outcomes at two different waits.",
+      "quantifiers": "The two pairs of times are existentially chosen after the data are fixed, and the outcomes are shared across both evaluations.",
+      "scope_and_credit": "The authors’ conjecture immediately following Proposition Three dot Three explicitly assumes genuine time dependence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each column phase preserves its projector. The permutation relabels outcomes and the dephasing coordinate order stays fixed.",
+      "clause": "fourier-necessity",
+      "conclusion": "The consequent makes membership in the measurement family of Equation Thirty-two necessary under the prior hypotheses.",
+      "definitions": "Each matrix entry is a row phase times a column phase times the normalized Fourier entry with relabeled outcome.",
+      "dependencies": "Equation Thirty-two defines the family, and Equation Thirty-three gives the uniform squared overlap used to interpret the archived witness.",
+      "hypotheses": "The row and column phases have unit modulus and the positive dimension gives a nonzero square-root denominator.",
+      "nonvacuity": "Choosing every phase equal to one and the identity permutation recovers the discrete Fourier basis in each positive dimension.",
+      "quantifiers": "One pair of phase functions and one outcome permutation must satisfy the formula for every dephasing coordinate and outcome.",
+      "scope_and_credit": "Lonigro and Chruściński proved sufficiency and posed necessity. Trureturing formalized a three-level example with one zero overlap.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "2d4b28f74bdbfb1095ee1914776d19df5624f2253fa4ed75d1813b7371abf897",
+  "repository": "lean4human/L4H-20261209-220919-1306-LonigroChruscinskiTwoClassicalDephasingMUB",
+  "reviewer_operation": "site-review-ThRq_EXGYBZvSWAggii1g9gIps9ADNvC_-cZ9U9589k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The ten clauses cover the system and bath domains, both state preparations, the sector groups, the repeated sharp measurement, both probability laws, normalization and both marginals, the ordered time dependence witness, and the phase-modified Fourier conclusion. They recover the conjecture immediately after the proof of Proposition Three dot Three with its exception for maximum mixing and its reference to Equation Thirty-two.",
+  "source_digest": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02",
+  "target_id": "proposition"
+}
