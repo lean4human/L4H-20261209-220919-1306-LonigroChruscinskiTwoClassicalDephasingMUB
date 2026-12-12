@@ -1,0 +1,130 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let the system have dimension $d\\ge1$ with dephasing basis $(e_j)_{j=0}^{d-1}$ and projectors $E_j=|e_j\\rangle\\langle e_j|$. The bath is a complex Hilbert space, possibly infinite-dimensional.",
+      "id": "domains",
+      "lean_fragment": "  ∀ (d : ℕ) (B : Type) [NormedAddCommGroup B] [InnerProductSpace ℂ B] [CompleteSpace B]\n    (U : Fin d → ℝ → B →L[ℂ] B) (q : ℕ → ℝ) (b : ℕ → B)\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ) (t₀ : ℝ),\n    0 < d →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a bath density operator, write $\\sigma=\\sum_{n\\ge 0}q_n|b_n\\rangle\\langle b_n|$, where the nonnegative weights sum to one and $b_n$ has norm one whenever $q_n>0$. Such a representation exists for every bath density operator, including on an infinite-dimensional bath.",
+      "id": "bath-density",
+      "lean_fragment": "    (∀ n, 0 ≤ q n) → HasSum q 1 → (∀ n, 0 < q n → ‖b n‖ = 1) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $U_j(s)=\\exp(-isH_j)$ be the unitary group of the bath Hamiltonian in the dephasing sector indexed by $j$. The joint propagator over an interval of duration $s$ is $\\sum_j E_j\\otimes U_j(s)$.",
+      "id": "block-evolution",
+      "lean_fragment": "    (∀ j z, U j 0 z = z) →\n    (∀ j s t z, U j (s + t) z = U j s (U j t z)) →\n    (∀ j s z, ‖U j s z‖ = ‖z‖) →\n    (∀ j z, Continuous (fun t => U j t z)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The initial joint state at a real time $t_0$ is the product $\\rho\\otimes\\sigma$ of a system density matrix and a bath density operator. Assume the system state $\\rho$ is diagonal in the dephasing basis and differs from the maximally mixed state $I_d/d$.",
+      "id": "system-density",
+      "lean_fragment": "    (∀ j, 0 ≤ r j) → (∑ j, r j) = 1 → r ≠ (fun _ => 1 / (d : ℝ)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the same rank-one projective measurement at every intervention. Its basis vectors are the columns $v_x$ of a unitary matrix $V$ in the fixed dephasing coordinates, with projectors $P_x=|v_x\\rangle\\langle v_x|$. The measurements are not fully compatible with dephasing, so some $P_x$ and $E_j$ do not commute. Genuine time dependence already implies this by the discussion following equation (20) of the paper.",
+      "id": "measurement",
+      "lean_fragment": "def dephasingNotFullyCompatible {d : ℕ}\n    (V : Matrix.unitaryGroup (Fin d) ℂ) : Prop :=\n  ∃ x j,\n    let P : Matrix (Fin d) (Fin d) ℂ := fun k l => V.val k x * star (V.val l x)\n    let E : Matrix (Fin d) (Fin d) ℂ := Matrix.single j j 1\n    P * E ≠ E * P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "p_1(x)&=\\sum_j r_j |V_{jx}|^2,\\\\",
+      "id": "one-time-law",
+      "lean_fragment": "noncomputable def dephasingProb1 {d : ℕ}\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ) (x : Fin d) : ℝ :=\n  ∑ j, r j * Complex.normSq (V.val j x)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "p_2(y,t_2;x,t_1)\n&=\\sum_j r_j|V_{jx}|^2\\sum_{n\\ge 0}q_n\n\\left\\|\\sum_k \\overline{V_{ky}}V_{kx}\n U_k(t_2-t_1)U_j(t_1-t_0)b_n\\right\\|^2 .",
+      "id": "two-time-law",
+      "lean_fragment": "noncomputable def dephasingProb2 {d : ℕ} {B : Type}\n    [NormedAddCommGroup B] [InnerProductSpace ℂ B]\n    (U : Fin d → ℝ → B →L[ℂ] B) (q : ℕ → ℝ) (b : ℕ → B)\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ)\n    (t₀ : ℝ) (y : Fin d) (t₂ : ℝ) (x : Fin d) (t₁ : ℝ) : ℝ :=\n  ∑ j, (r j * Complex.normSq (V.val j x)) *\n    (∑' n, q n * ‖∑ k, (star (V.val k y) * V.val k x) •\n      U k (t₂ - t₁) (U j (t₁ - t₀) (b n))‖ ^ 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Assume two-classicality. For all $t_0\\le t_1\\le t_2$, the single-time probabilities are normalized and the two-time probabilities have both single-time marginals.\n\n$$\n\\sum_x p_1(x)=1,\\qquad\n\\sum_x p_2(y,t_2;x,t_1)=p_1(y),\\qquad\n\\sum_y p_2(y,t_2;x,t_1)=p_1(x).\n$$",
+      "id": "marginal-consistency",
+      "lean_fragment": "    (∀ t₁ t₂ : ℝ, t₀ ≤ t₁ → t₁ ≤ t₂ →\n      (∑ x, dephasingProb1 r V x) = 1 ∧\n      (∀ y, (∑ x, dephasingProb2 U q b r V t₀ y t₂ x t₁) = dephasingProb1 r V y) ∧\n      (∀ x, (∑ y, dephasingProb2 U q b r V t₀ y t₂ x t₁) = dephasingProb1 r V x)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Assume genuine time dependence. For some fixed outcomes $x,y$, the two-time probabilities differ between two ordered pairs of measurement times at or after $t_0$.",
+      "id": "time-dependence",
+      "lean_fragment": "    (∃ t₁ t₂ t₁' t₂' : ℝ, t₀ ≤ t₁ ∧ t₁ ≤ t₂ ∧ t₀ ≤ t₁' ∧ t₁' ≤ t₂' ∧\n      ∃ x y, dephasingProb2 U q b r V t₀ y t₂ x t₁ ≠\n        dephasingProb2 U q b r V t₀ y t₂' x t₁') →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Must the measurement projectors come from the phase-modified Fourier family in equation (32), up to relabeling the measurement outcomes? Equivalently, must there exist unit-modulus complex numbers $a_j$ and $c_x$, and a permutation $s$ of the outcomes, such that\n\n$$\nV_{jx}=\\frac{a_j c_x}{\\sqrt d}\n \\exp\\!\\left(\\frac{2\\pi\\mathrm i\\,j\\,s(x)}{d}\\right)\n \\qquad (0\\le j,x<d)?\n$$\n\nHere the factors $a_j$ are the phases on the dephasing coordinates in equation (32), and the column phases $c_x$ leave the measurement projectors unchanged.",
+      "id": "fourier-necessity",
+      "lean_fragment": "def dephasingFourierMeasurement {d : ℕ}\n    (V : Matrix.unitaryGroup (Fin d) ℂ) : Prop :=\n  ∃ (a c : Fin d → ℂ) (relabel : Equiv.Perm (Fin d)),\n    (∀ j, Complex.normSq (a j) = 1) ∧\n    (∀ x, Complex.normSq (c x) = 1) ∧\n    ∀ j x, V.val j x =\n      a j * c x / (Real.sqrt (d : ℝ) : ℂ) *\n        Complex.exp ((2 * (Real.pi : ℂ) * (j.val : ℂ) *\n          ((relabel x).val : ℂ) / (d : ℂ)) * Complex.I)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-33beb16ea902dc256fd4b98d31841262ff35dfc3",
+  "reading": {
+    "en": {
+      "contribution": "The target writes the intervened probabilities using an ensemble for the bath state and strongly continuous bath propagators. The archived three-level example has a zero measurement overlap, which excludes the Fourier family.",
+      "credit": "Davide Lonigro and Dariusz Chruściński proved sufficiency and posed the necessity conjecture on page eleven of their paper. Trureturing formalized the finite-dimensional counterexample to the required uniform squared overlaps.",
+      "motivation": "The conjecture asks whether two-time marginal consistency and genuine time dependence force phase-modified Fourier measurements when the diagonal system preparation differs from the maximally mixed state.",
+      "statement": "Let $r_j$ be the diagonal entries of the initial system state in the dephasing basis. For a bath density operator, write $\\sigma=\\sum_{n\\ge 0}q_n|b_n\\rangle\\langle b_n|$, where the nonnegative weights sum to one and $b_n$ has norm one whenever $q_n>0$. Such a representation exists for every bath density operator, including on an infinite-dimensional bath.\n\nLet $U_j(s)=\\exp(-isH_j)$ be the unitary group of the bath Hamiltonian in the dephasing sector indexed by $j$. The joint propagator over an interval of duration $s$ is $\\sum_j E_j\\otimes U_j(s)$. The following formulas are the one- and two-time joint Lüders probabilities of equation (2) for the diagonal initial system state. The bath propagates from its post-measurement state between interventions.\n\n$$\n\\begin{aligned}\np_1(x)&=\\sum_j r_j |V_{jx}|^2,\\\\\np_2(y,t_2;x,t_1)\n&=\\sum_j r_j|V_{jx}|^2\\sum_{n\\ge 0}q_n\n\\left\\|\\sum_k \\overline{V_{ky}}V_{kx}\n U_k(t_2-t_1)U_j(t_1-t_0)b_n\\right\\|^2 .\n\\end{aligned}\n$$\n\nAssume two-classicality. For all $t_0\\le t_1\\le t_2$, the single-time probabilities are normalized and the two-time probabilities have both single-time marginals.\n\n$$\n\\sum_x p_1(x)=1,\\qquad\n\\sum_x p_2(y,t_2;x,t_1)=p_1(y),\\qquad\n\\sum_y p_2(y,t_2;x,t_1)=p_1(x).\n$$\n\nAssume genuine time dependence. For some fixed outcomes $x,y$, the two-time probabilities differ between two ordered pairs of measurement times at or after $t_0$.\n\nMust the measurement projectors come from the phase-modified Fourier family in equation (32), up to relabeling the measurement outcomes? Equivalently, must there exist unit-modulus complex numbers $a_j$ and $c_x$, and a permutation $s$ of the outcomes, such that\n\n$$\nV_{jx}=\\frac{a_j c_x}{\\sqrt d}\n \\exp\\!\\left(\\frac{2\\pi\\mathrm i\\,j\\,s(x)}{d}\\right)\n \\qquad (0\\le j,x<d)?\n$$\n\nHere the factors $a_j$ are the phases on the dephasing coordinates in equation (32), and the column phases $c_x$ leave the measurement projectors unchanged.",
+      "title": "Lonigro–Chruściński conjecture on phase-modified Fourier measurements in time-dependent two-classical dephasing"
+    },
+    "zh": {
+      "contribution": "目标用环境态的混合表示和强连续环境传播子表达测量干预后的联合概率。已归档的三能级反例有一个测量重叠为零，因而排除相位修正傅里叶测量族。",
+      "credit": "Davide Lonigro 和 Dariusz Chruściński 证明了该测量族的充分性，并在论文第十一页提出必要性猜想。Trureturing 形式化了一个有限维反例，否定了该测量族所要求的均匀平方重叠。",
+      "motivation": "猜想考察系统初态在退相干基下为对角态且有别于最大混合态时，双时刻概率满足边缘一致性并确实随时间变化，是否必然要求采用相位修正傅里叶测量。",
+      "statement": "设 $r_j$ 为系统初态在退相干基下的对角元。将环境密度算符写成 $\\sigma=\\sum_{n\\ge 0}q_n|b_n\\rangle\\langle b_n|$，其中非负权重之和为一，且当 $q_n>0$ 时 $b_n$ 为单位向量。这种表示适用于任意环境密度算符，包括无限维环境上的密度算符。\n\n设 $U_j(s)=\\exp(-isH_j)$ 为第 $j$ 个退相干分块中环境哈密顿量生成的酉群。时长为 $s$ 的联合传播子为 $\\sum_j E_j\\otimes U_j(s)$。对于对角的系统初态，原文式 (2) 的单时刻与双时刻联合 Lüders 概率可写成下式。两次干预之间，环境从测量后的状态继续演化。\n\n$$\n\\begin{aligned}\np_1(x)&=\\sum_j r_j |V_{jx}|^2,\\\\\np_2(y,t_2;x,t_1)\n&=\\sum_j r_j|V_{jx}|^2\\sum_{n\\ge 0}q_n\n\\left\\|\\sum_k \\overline{V_{ky}}V_{kx}\n U_k(t_2-t_1)U_j(t_1-t_0)b_n\\right\\|^2 .\n\\end{aligned}\n$$\n\n假设过程具有二阶经典性。对任意 $t_0\\le t_1\\le t_2$，单时刻分布归一化，双时刻分布的两个边缘等于相应的单时刻分布。\n\n$$\n\\sum_x p_1(x)=1,\\qquad\n\\sum_x p_2(y,t_2;x,t_1)=p_1(y),\\qquad\n\\sum_y p_2(y,t_2;x,t_1)=p_1(x).\n$$\n\n再假设过程确实依赖时间。存在固定的结果 $x,y$，使其双时刻概率在两组均不早于 $t_0$ 的有序测量时刻上取值不同。\n\n允许重新标记测量结果后，测量投影是否必须来自式 (32) 的相位修正傅里叶测量族？等价地，是否必定存在模为一的复数 $a_j$ 和 $c_x$，以及结果的一个置换 $s$，使得\n\n$$\nV_{jx}=\\frac{a_j c_x}{\\sqrt d}\n \\exp\\!\\left(\\frac{2\\pi\\mathrm i\\,j\\,s(x)}{d}\\right)\n \\qquad (0\\le j,x<d)?\n$$\n\n其中 $a_j$ 对应式 (32) 在退相干坐标上的相位，各测量投影只取决于对应列向量张成的直线，因此允许任意列相位 $c_x$。",
+      "title": "Lonigro–Chruściński 关于时变二阶经典退相干中相位修正傅里叶测量的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220919-1306-LonigroChruscinskiTwoClassicalDephasingMUB",
+  "review_scope": {
+    "boundary_cases": "Equal times and zero density weights are allowed. Dimension one is vacuous under the nonuniformity condition. Fully compatible measurement yields constant statistics.",
+    "correspondence": {
+      "conclusion": "Unit-modulus phases on dephasing coordinates and measurement columns, together with an outcome permutation, put the measurement in the Fourier family of the paper.",
+      "correspondence": "Trace-norm expansion and strongly continuous unitary groups preserve the original density and Hamiltonian models. Column phases and outcome relabeling preserve the family of projectors.",
+      "definitions": "The joint Lüders trace law is expanded in dephasing coordinates using a diagonal system preparation, a countable bath ensemble, and homogeneous sector propagators.",
+      "hypotheses": "The fixed rank-one measurement acts on the system. The initial system density is diagonal and nonuniform. The joint laws satisfy consistency through two interventions and exhibit genuine time dependence.",
+      "reviewer": "site-review-ThRq_EXGYBZvSWAggii1g9gIps9ADNvC_-cZ9U9589k",
+      "scope": "A finite-dimensional system may couple to an infinite-dimensional bath. The necessity question concerns consistency through two interventions. The qubit and full classicality questions have distinct source locations.",
+      "source_statement": "The paragraph after the proof of Proposition Three dot Three asks whether the measurement choice of Equation Thirty-two is necessary for genuine time dependence and two-classicality, with maximum mixing excepted."
+    },
+    "dependencies": "The source uses Born and Lüders probabilities, Kolmogorov consistency, and self-adjoint sector Hamiltonians. Mathlib represents the Hilbert spaces and probabilities. Stone’s theorem and density ensembles justify the coordinate correspondence.",
+    "domains": "The quantified data include positive finite system dimension, a complex Hilbert space bath, real times and a fixed unitary measurement basis.",
+    "nonvacuity": "Proposition Three dot Three gives protocols satisfying the consistency conditions. The archived three-level example additionally has genuine time dependence, a nonuniform diagonal preparation and noncommuting projectors.",
+    "preparer": "site-publication-33beb16ea902dc256fd4b98d31841262ff35dfc3",
+    "reviewer": "site-review-ThRq_EXGYBZvSWAggii1g9gIps9ADNvC_-cZ9U9589k",
+    "source_sha256": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02",
+    "target_digest": "6b24605c99a949efd12328be3e431b772a9ae0dcf3fa8f1ed153ef875007f178"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Davide Lonigro",
+      "Dariusz Chruściński"
+    ],
+    "locator": "Section Three dot Two, page eleven, the paragraph immediately after the proof of Proposition Three dot Three. The phase-modified Fourier bases and their squared overlaps are given in Equations Thirty-two and Thirty-three on page nine.",
+    "path": "README.md",
+    "prior_credit": "Lonigro and Chruściński proved sufficiency for diagonal initial states in Proposition Three dot Three and posed necessity immediately after the proof, excepting the maximally mixed system state. Trureturing later formalized a finite-dimensional counterexample to uniform squared overlap. Its zero overlap rules out every measurement in the phase-modified Fourier family.",
+    "revision": "33beb16ea902dc256fd4b98d31841262ff35dfc3",
+    "sha256": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02"
+  },
+  "source_digest": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02",
+  "sources": {
+    "README.md": {
+      "sha256": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- A projective measurement as in equation (32), up to column phases and outcome labels. -/\ndef dephasingFourierMeasurement {d : ℕ}\n    (V : Matrix.unitaryGroup (Fin d) ℂ) : Prop :=\n  ∃ (a c : Fin d → ℂ) (relabel : Equiv.Perm (Fin d)),\n    (∀ j, Complex.normSq (a j) = 1) ∧\n    (∀ x, Complex.normSq (c x) = 1) ∧\n    ∀ j x, V.val j x =\n      a j * c x / (Real.sqrt (d : ℝ) : ℂ) *\n        Complex.exp ((2 * (Real.pi : ℂ) * (j.val : ℂ) *\n          ((relabel x).val : ℂ) / (d : ℂ)) * Complex.I)\n\n/-- A pair of coordinate and measurement projectors fails to commute. -/\ndef dephasingNotFullyCompatible {d : ℕ}\n    (V : Matrix.unitaryGroup (Fin d) ℂ) : Prop :=\n  ∃ x j,\n    let P : Matrix (Fin d) (Fin d) ℂ := fun k l => V.val k x * star (V.val l x)\n    let E : Matrix (Fin d) (Fin d) ℂ := Matrix.single j j 1\n    P * E ≠ E * P\n\n/-- One-time law from a diagonal initial system density. -/\nnoncomputable def dephasingProb1 {d : ℕ}\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ) (x : Fin d) : ℝ :=\n  ∑ j, r j * Complex.normSq (V.val j x)\n\n/-- Two-time joint Lueders law, expanded using a density operator ensemble. -/\nnoncomputable def dephasingProb2 {d : ℕ} {B : Type}\n    [NormedAddCommGroup B] [InnerProductSpace ℂ B]\n    (U : Fin d → ℝ → B →L[ℂ] B) (q : ℕ → ℝ) (b : ℕ → B)\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ)\n    (t₀ : ℝ) (y : Fin d) (t₂ : ℝ) (x : Fin d) (t₁ : ℝ) : ℝ :=\n  ∑ j, (r j * Complex.normSq (V.val j x)) *\n    (∑' n, q n * ‖∑ k, (star (V.val k y) * V.val k x) •\n      U k (t₂ - t₁) (U j (t₁ - t₀) (b n))‖ ^ 2)\n\n/-- The necessity of the phase-modified Fourier measurement family. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ) (B : Type) [NormedAddCommGroup B] [InnerProductSpace ℂ B] [CompleteSpace B]\n    (U : Fin d → ℝ → B →L[ℂ] B) (q : ℕ → ℝ) (b : ℕ → B)\n    (r : Fin d → ℝ) (V : Matrix.unitaryGroup (Fin d) ℂ) (t₀ : ℝ),\n    0 < d →\n    (∀ j z, U j 0 z = z) →\n    (∀ j s t z, U j (s + t) z = U j s (U j t z)) →\n    (∀ j s z, ‖U j s z‖ = ‖z‖) →\n    (∀ j z, Continuous (fun t => U j t z)) →\n    (∀ n, 0 ≤ q n) → HasSum q 1 → (∀ n, 0 < q n → ‖b n‖ = 1) →\n    (∀ j, 0 ≤ r j) → (∑ j, r j) = 1 → r ≠ (fun _ => 1 / (d : ℝ)) →\n    dephasingNotFullyCompatible V →\n    (∀ t₁ t₂ : ℝ, t₀ ≤ t₁ → t₁ ≤ t₂ →\n      (∑ x, dephasingProb1 r V x) = 1 ∧\n      (∀ y, (∑ x, dephasingProb2 U q b r V t₀ y t₂ x t₁) = dephasingProb1 r V y) ∧\n      (∀ x, (∑ y, dephasingProb2 U q b r V t₀ y t₂ x t₁) = dephasingProb1 r V x)) →\n    (∃ t₁ t₂ t₁' t₂' : ℝ, t₀ ≤ t₁ ∧ t₁ ≤ t₂ ∧ t₀ ≤ t₁' ∧ t₁' ≤ t₂' ∧\n      ∃ x y, dephasingProb2 U q b r V t₀ y t₂ x t₁ ≠\n        dephasingProb2 U q b r V t₀ y t₂' x t₁') →\n    dephasingFourierMeasurement V\n",
+    "state": "preparing",
+    "target_digest": "6b24605c99a949efd12328be3e431b772a9ae0dcf3fa8f1ed153ef875007f178"
+  },
+  "target_id": "proposition"
+}

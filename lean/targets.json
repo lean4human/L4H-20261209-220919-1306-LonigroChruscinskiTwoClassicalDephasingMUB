@@ -24,6 +24,30 @@
           "value": "猜想考察系统初态在退相干基下为对角且有别于最大混合态时，具有真实时间依赖的双时刻概率若满足边缘一致性，是否必须使用相位修正傅里叶测量族。"
         }
       },
+      "review": {
+        "boundary_cases": "Equal times and zero density weights are allowed. Dimension one is vacuous under the nonuniformity condition. Fully compatible measurement yields constant statistics.",
+        "correspondence": {
+          "conclusion": "Unit-modulus phases on dephasing coordinates and measurement columns, together with an outcome permutation, put the measurement in the Fourier family of the paper.",
+          "correspondence": "Trace-norm expansion and strongly continuous unitary groups preserve the original density and Hamiltonian models. Column phases and outcome relabeling preserve the family of projectors.",
+          "definitions": "The joint Lüders trace law is expanded in dephasing coordinates using a diagonal system preparation, a countable bath ensemble, and homogeneous sector propagators.",
+          "hypotheses": "The fixed rank-one measurement acts on the system. The initial system density is diagonal and nonuniform. The joint laws satisfy consistency through two interventions and exhibit genuine time dependence.",
+          "reviewer": "site-review-ThRq_EXGYBZvSWAggii1g9gIps9ADNvC_-cZ9U9589k",
+          "scope": "A finite-dimensional system may couple to an infinite-dimensional bath. The necessity question concerns consistency through two interventions. The qubit and full classicality questions have distinct source locations.",
+          "source_statement": "The paragraph after the proof of Proposition Three dot Three asks whether the measurement choice of Equation Thirty-two is necessary for genuine time dependence and two-classicality, with maximum mixing excepted."
+        },
+        "dependencies": "The source uses Born and Lüders probabilities, Kolmogorov consistency, and self-adjoint sector Hamiltonians. Mathlib represents the Hilbert spaces and probabilities. Stone’s theorem and density ensembles justify the coordinate correspondence.",
+        "domains": "The quantified data include positive finite system dimension, a complex Hilbert space bath, real times and a fixed unitary measurement basis.",
+        "evidence": {
+          "audit_sha256": "5e32a92e82c1fa40c103f56d7a0f840bf36b4f3a85ab8beb4ccc41485dbb7fa3",
+          "owner_pull_request": 1,
+          "proposal_sha256": "2d4b28f74bdbfb1095ee1914776d19df5624f2253fa4ed75d1813b7371abf897"
+        },
+        "nonvacuity": "Proposition Three dot Three gives protocols satisfying the consistency conditions. The archived three-level example additionally has genuine time dependence, a nonuniform diagonal preparation and noncommuting projectors.",
+        "preparer": "site-publication-33beb16ea902dc256fd4b98d31841262ff35dfc3",
+        "reviewer": "site-review-ThRq_EXGYBZvSWAggii1g9gIps9ADNvC_-cZ9U9589k",
+        "source_sha256": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02",
+        "target_digest": "6b24605c99a949efd12328be3e431b772a9ae0dcf3fa8f1ed153ef875007f178"
+      },
       "source": {
         "authors": [
           "Davide Lonigro",
@@ -35,7 +59,7 @@
         "revision": "33beb16ea902dc256fd4b98d31841262ff35dfc3",
         "sha256": "4b778654fa38ef219f6b11a3898d9b8c8bebfe6d2cf3f59b6a10acd9aaf5fb02"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6b24605c99a949efd12328be3e431b772a9ae0dcf3fa8f1ed153ef875007f178"
     }
   }
