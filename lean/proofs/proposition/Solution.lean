@@ -15,7 +15,6 @@ two-sector bath. A zero entry of the block measurement then rules out
 equation (32) of Lonigro and Chruściński.
 -/
 
-open scoped BigOperators ComplexOrder Kronecker Matrix
 open D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
 open D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics
 open D5.S3.Quantum.PureState.PureStateHandshake
@@ -123,8 +122,8 @@ private theorem l4h1306_evolution_entries (t : ℝ)
       ring
 
 private theorem l4h1306_initial_stationary (t : ℝ) :
-    unitaryEvolution (propagator l4h1306_blocks t) (FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma) =
-      FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma := by
+    unitaryEvolution (propagator l4h1306_blocks t) (Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma) =
+      Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma := by
   ext ⟨i, b⟩ ⟨j, c⟩
   rw [l4h1306_evolution_entries]
   unfold FuchsLogarithmBasisRefutation.rho0 sigma
@@ -132,8 +131,8 @@ private theorem l4h1306_initial_stationary (t : ℝ) :
     norm_num [Matrix.kronecker_apply, Matrix.diagonal_apply]
 
 private theorem l4h1306_post_measurement (x : Fin 3) :
-    luders l4h1306_measurement x (FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma) =
-      ![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma) := by
+    luders l4h1306_measurement x (Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma) =
+      ![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma) := by
   unfold luders
   rw [l4h1306_projector_formula, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
     one_mul, mul_one, ← Matrix.smul_kronecker]
@@ -163,7 +162,7 @@ private noncomputable def l4h1306_jointLaw (u : ℝ) : Matrix (Fin 3) (Fin 3) �
 private theorem l4h1306_luders_trace (y : Fin 3)
     (X : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) :
     Matrix.trace (luders l4h1306_measurement y X) =
-      Matrix.trace ((l4h1306_projectors y ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * X) := by
+      Matrix.trace ((Matrix.kroneckerMap (· * ·) (l4h1306_projectors y) (1 : Matrix (Fin 2) (Fin 2) ℂ)) * X) := by
   have hv : star (fun i => l4h1306_measurement.val i y) ⬝ᵥ (fun i => l4h1306_measurement.val i y) = 1 := by
     have hh := congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ => A y y)
       (Matrix.UnitaryGroup.star_mul_self l4h1306_measurement)
@@ -182,9 +181,9 @@ private theorem l4h1306_two_time (t₁ t₂ : ℝ) (x y : Fin 3) :
   unfold prob2
   rw [l4h1306_initial_stationary, l4h1306_post_measurement, l4h1306_luders_trace]
   have he : unitaryEvolution (propagator l4h1306_blocks (t₂ - t₁))
-      (![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma)) =
+      (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma)) =
       fun i j => Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I * (l4h1306_energies i - l4h1306_energies j)) *
-        (![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma)) i j := by
+        (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma)) i j := by
     ext i j
     exact l4h1306_evolution_entries _ _ i j
   rw [he]
