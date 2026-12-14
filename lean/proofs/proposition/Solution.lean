@@ -2,57 +2,52 @@
 import Target
 import D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
 
-/-!
-The block witness and matrix probability calculations are adapted from
-the trureturing contributors at The Omega Institute (Apache-2.0).
-https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Quantum/Decoherence/DephasingTwoClassicalityBlockRefutation.lean#L100-L333
-License text at https://www.apache.org/licenses/LICENSE-2.0
+-- The block witness and trace calculations adapt work by the trureturing
+-- contributors at The Omega Institute (Apache-2.0).
+-- https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Quantum/Decoherence/DephasingTwoClassicalityBlockRefutation.lean
+-- See lines 100–333 of the upstream file and https://www.apache.org/licenses/LICENSE-2.0.
+-- The scalar bath uses the positive-energy sector. The bridge lemmas identify its
+-- one- and two-time laws with the trace laws of the equally weighted two-sector bath.
+-- A zero entry of the measurement excludes equation (32) of Lonigro and Chruściński.
 
-The target uses a scalar Hilbert bath with phases from the positive-energy
-sector of the matrix model. The one- and two-time bridge lemmas identify its
-probabilities with the trace laws computed for the equally weighted
-two-sector bath. A zero entry of the block measurement then rules out
-equation (32) of Lonigro and Chruściński.
--/
-
-open D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
-open D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics
-open D5.S3.Quantum.PureState.PureStateHandshake
-open D5.S3.Quantum.FiniteDimensional (qubitZ)
-open D5.S3.Quantum.Foundation
-open D5.S3.Quantum.RandomCircuits
-open D5.S3.Quantum.Dynamics.PositivePauliClockOrder (sigma)
-open D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence (s2)
-
--- The block witness and its trace laws, using the upstream public definitions.
 private noncomputable def l4h1306_blocks : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ :=
-  ![0, qubitZ, (2 : ℂ) • qubitZ]
+  ![0, D5.S3.Quantum.FiniteDimensional.qubitZ, (2 : ℂ) • D5.S3.Quantum.FiniteDimensional.qubitZ]
 
 private noncomputable def l4h1306_measurementRaw : Matrix (Fin 3) (Fin 3) ℂ :=
-  !![s2, s2, 0; s2, -s2, 0; 0, 0, 1]
+  !![D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2,
+     D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2, 0;
+     D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2,
+     -D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2, 0;
+     0, 0, 1]
 
 private theorem l4h1306_measurementRaw_eq_hadamard :
-    l4h1306_measurementRaw = HaarTwoCopyTwirl.Hadamard.hadamard (0 : Fin 3) 1 s2 := by
+    l4h1306_measurementRaw =
+      D5.S3.Quantum.RandomCircuits.HaarTwoCopyTwirl.Hadamard.hadamard (0 : Fin 3) 1
+        D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 := by
   rw [l4h1306_measurementRaw.eq_1]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [HaarTwoCopyTwirl.Hadamard.hadamard,
+    norm_num [D5.S3.Quantum.RandomCircuits.HaarTwoCopyTwirl.Hadamard.hadamard,
       Matrix.single_apply, Matrix.one_apply] <;> ring
 
-private theorem l4h1306_amplitude_star : star s2 = s2 := by
-  unfold s2
+private theorem l4h1306_amplitude_star :
+    star D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 =
+      D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 := by
+  unfold D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2
   simp
 
-private theorem l4h1306_amplitude_sq : s2 ^ 2 = (1 / 2 : ℂ) := by
+private theorem l4h1306_amplitude_sq :
+    D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 ^ 2 = (1 / 2 : ℂ) := by
   have h := D5.S3.Observer.Existence.EmpiricalReflexiveSeparation.complex_sqrt_two_sq
-  unfold s2
+  unfold D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2
   rw [Complex.ofReal_div, Complex.ofReal_ofNat, div_pow, h]
   norm_num
 
 private theorem l4h1306_measurement_unitary :
     l4h1306_measurementRaw ∈ Matrix.unitaryGroup (Fin 3) ℂ := by
   rw [l4h1306_measurementRaw_eq_hadamard]
-  apply HaarTwoCopyTwirl.Hadamard.hadamard_unitary (0 : Fin 3) 1 (by decide) s2 l4h1306_amplitude_star
+  apply D5.S3.Quantum.RandomCircuits.HaarTwoCopyTwirl.Hadamard.hadamard_unitary (0 : Fin 3) 1 (by decide)
+    D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 l4h1306_amplitude_star
   linear_combination 2 * l4h1306_amplitude_sq
 
 private noncomputable def l4h1306_measurement : Matrix.unitaryGroup (Fin 3) ℂ :=
@@ -64,8 +59,9 @@ private noncomputable def l4h1306_projectors (x : Fin 3) : Matrix (Fin 3) (Fin 3
     !![0, 0, 0; 0, 0, 0; 0, 0, 1]] x
 
 private theorem l4h1306_projector_formula (x : Fin 3) :
-    measurementProjector l4h1306_measurement x = l4h1306_projectors x := by
-  unfold measurementProjector rankOneDensity
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector
+      l4h1306_measurement x = l4h1306_projectors x := by
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector
   ext i j
   change l4h1306_measurementRaw i x * star (l4h1306_measurementRaw j x) = l4h1306_projectors x i j
   unfold l4h1306_measurementRaw l4h1306_projectors
@@ -76,17 +72,19 @@ private theorem l4h1306_projector_formula (x : Fin 3) :
 private noncomputable def l4h1306_energies (k : Fin 3 × Fin 2) : ℂ := (k.1 : ℂ) * ![1, -1] k.2
 
 private theorem l4h1306_hamiltonian_diagonal :
-    hamiltonian l4h1306_blocks = Matrix.diagonal l4h1306_energies := by
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.hamiltonian l4h1306_blocks =
+      Matrix.diagonal l4h1306_energies := by
   ext ⟨i, b⟩ ⟨j, c⟩
-  unfold hamiltonian basisProjector l4h1306_blocks l4h1306_energies
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.hamiltonian
+    D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics.basisProjector l4h1306_blocks l4h1306_energies
   fin_cases i <;> fin_cases b <;> fin_cases j <;> fin_cases c <;>
-    norm_num [qubitZ, Fin.sum_univ_succ, Matrix.sum_apply,
+    norm_num [D5.S3.Quantum.FiniteDimensional.qubitZ, Fin.sum_univ_succ, Matrix.sum_apply,
       Matrix.kronecker_apply, Matrix.single_apply, Matrix.diagonal_apply]
 
 private theorem l4h1306_propagator_diagonal (t : ℝ) :
-    propagator l4h1306_blocks t =
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.propagator l4h1306_blocks t =
       Matrix.diagonal (fun k => Complex.exp (-(t : ℂ) * Complex.I * l4h1306_energies k)) := by
-  unfold propagator
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.propagator
   rw [l4h1306_hamiltonian_diagonal, ← Matrix.diagonal_smul, Matrix.exp_diagonal]
   congr 1
   ext k
@@ -94,13 +92,14 @@ private theorem l4h1306_propagator_diagonal (t : ℝ) :
 
 private theorem l4h1306_evolution_entries (t : ℝ)
     (X : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) (i j : Fin 3 × Fin 2) :
-    unitaryEvolution (propagator l4h1306_blocks t) X i j =
+    D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics.unitaryEvolution
+      (D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.propagator l4h1306_blocks t) X i j =
       Complex.exp (-(t : ℂ) * Complex.I * (l4h1306_energies i - l4h1306_energies j)) * X i j := by
   have hj : star (l4h1306_energies j) = l4h1306_energies j := by
     rcases j with ⟨j, b⟩
     unfold l4h1306_energies
     fin_cases j <;> fin_cases b <;> norm_num
-  unfold unitaryEvolution
+  unfold D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics.unitaryEvolution
   rw [l4h1306_propagator_diagonal, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
   simp only [Pi.star_apply]
@@ -122,34 +121,48 @@ private theorem l4h1306_evolution_entries (t : ℝ)
       ring
 
 private theorem l4h1306_initial_stationary (t : ℝ) :
-    unitaryEvolution (propagator l4h1306_blocks t) (Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma) =
-      Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma := by
+    D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics.unitaryEvolution
+      (D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.propagator l4h1306_blocks t)
+      (Matrix.kroneckerMap (· * ·)
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma) =
+      Matrix.kroneckerMap (· * ·)
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma := by
   ext ⟨i, b⟩ ⟨j, c⟩
   rw [l4h1306_evolution_entries]
-  unfold FuchsLogarithmBasisRefutation.rho0 sigma
+  unfold D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
   fin_cases i <;> fin_cases b <;> fin_cases j <;> fin_cases c <;>
     norm_num [Matrix.kronecker_apply, Matrix.diagonal_apply]
 
 private theorem l4h1306_post_measurement (x : Fin 3) :
-    luders l4h1306_measurement x (Matrix.kroneckerMap (· * ·) FuchsLogarithmBasisRefutation.rho0 sigma) =
-      ![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma) := by
-  unfold luders
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.luders l4h1306_measurement x
+      (Matrix.kroneckerMap (· * ·)
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma) =
+      ![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x)
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma) := by
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.luders
   rw [l4h1306_projector_formula, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
     one_mul, mul_one, ← Matrix.smul_kronecker]
   congr 1
   ext i j
-  change (∑ k : Fin 3, (∑ l : Fin 3, l4h1306_projectors x i l * FuchsLogarithmBasisRefutation.rho0 l k) *
-    l4h1306_projectors x k j) = ![(5/12 : ℂ), 5/12, 1/6] x * l4h1306_projectors x i j
-  unfold l4h1306_projectors FuchsLogarithmBasisRefutation.rho0
+  change Finset.sum Finset.univ (fun k : Fin 3 =>
+    Finset.sum Finset.univ (fun l : Fin 3 =>
+      l4h1306_projectors x i l * D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l k) *
+        l4h1306_projectors x k j) = ![(5/12 : ℂ), 5/12, 1/6] x * l4h1306_projectors x i j
+  unfold l4h1306_projectors D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0
   fin_cases x <;> fin_cases i <;> fin_cases j <;>
     norm_num [Fin.sum_univ_succ, Matrix.diagonal_apply]
 
 private theorem l4h1306_one_time (t : ℝ) (y : Fin 3) :
-    prob1 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t =
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob1 l4h1306_blocks
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t =
       ![(5/12 : ℂ), 5/12, 1/6] y := by
-  unfold prob1
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob1
   rw [l4h1306_initial_stationary, l4h1306_post_measurement, Matrix.trace_smul, Matrix.trace_kronecker]
-  unfold Matrix.trace l4h1306_projectors sigma
+  unfold Matrix.trace l4h1306_projectors D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
   fin_cases y <;> norm_num [Fin.sum_univ_succ]
 
 private noncomputable def l4h1306_jointLaw (u : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
@@ -161,43 +174,56 @@ private noncomputable def l4h1306_jointLaw (u : ℝ) : Matrix (Fin 3) (Fin 3) �
 
 private theorem l4h1306_luders_trace (y : Fin 3)
     (X : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) :
-    Matrix.trace (luders l4h1306_measurement y X) =
+    Matrix.trace (D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.luders l4h1306_measurement y X) =
       Matrix.trace ((Matrix.kroneckerMap (· * ·) (l4h1306_projectors y) (1 : Matrix (Fin 2) (Fin 2) ℂ)) * X) := by
-  have hv : star (fun i => l4h1306_measurement.val i y) ⬝ᵥ (fun i => l4h1306_measurement.val i y) = 1 := by
+  have hv : dotProduct (star (fun i => l4h1306_measurement.val i y))
+      (fun i => l4h1306_measurement.val i y) = 1 := by
     have hh := congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ => A y y)
       (Matrix.UnitaryGroup.star_mul_self l4h1306_measurement)
     unfold dotProduct
     simpa only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply_eq, Pi.star_apply] using hh
-  have hp := (pure_state_handshake (fun i => l4h1306_measurement.val i y) hv 0).1
-  change measurementProjector l4h1306_measurement y * measurementProjector l4h1306_measurement y =
-    measurementProjector l4h1306_measurement y at hp
+  have hp := (D5.S3.Quantum.PureState.PureStateHandshake.pure_state_handshake (fun i => l4h1306_measurement.val i y) hv 0).1
+  change
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector l4h1306_measurement y *
+      D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector l4h1306_measurement y =
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector l4h1306_measurement y at hp
   rw [l4h1306_projector_formula] at hp
-  unfold luders
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.luders
   rw [l4h1306_projector_formula, Matrix.trace_mul_cycle, ← Matrix.mul_kronecker_mul, hp, one_mul]
 
 private theorem l4h1306_two_time (t₁ t₂ : ℝ) (x y : Fin 3) :
-    prob2 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ =
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob2 l4h1306_blocks
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ =
       l4h1306_jointLaw (t₂ - t₁) y x := by
-  unfold prob2
+  unfold D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob2
   rw [l4h1306_initial_stationary, l4h1306_post_measurement, l4h1306_luders_trace]
-  have he : unitaryEvolution (propagator l4h1306_blocks (t₂ - t₁))
-      (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma)) =
+  have he : D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics.unitaryEvolution
+      (D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.propagator l4h1306_blocks (t₂ - t₁))
+      (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x)
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma)) =
       fun i j => Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I * (l4h1306_energies i - l4h1306_energies j)) *
-        (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x) sigma)) i j := by
+        (![(5/12 : ℂ), 5/12, 1/6] x • (Matrix.kroneckerMap (· * ·) (l4h1306_projectors x)
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma)) i j := by
     ext i j
     exact l4h1306_evolution_entries _ _ i j
   rw [he]
-  change (∑ i : Fin 3 × Fin 2, ∑ j : Fin 3 × Fin 2,
-    (l4h1306_projectors y i.1 j.1 * (1 : Matrix (Fin 2) (Fin 2) ℂ) i.2 j.2) *
-      (Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I * (l4h1306_energies j - l4h1306_energies i)) *
-        (![(5/12 : ℂ), 5/12, 1/6] x * (l4h1306_projectors x j.1 i.1 * sigma j.2 i.2)))) = _
-  unfold l4h1306_energies l4h1306_projectors sigma l4h1306_jointLaw
+  change Finset.sum Finset.univ (fun i : Fin 3 × Fin 2 =>
+    Finset.sum Finset.univ (fun j : Fin 3 × Fin 2 =>
+      (l4h1306_projectors y i.1 j.1 * (1 : Matrix (Fin 2) (Fin 2) ℂ) i.2 j.2) *
+        (Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I *
+          (l4h1306_energies j - l4h1306_energies i)) *
+          (![(5/12 : ℂ), 5/12, 1/6] x * (l4h1306_projectors x j.1 i.1 *
+            D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma j.2 i.2))))) = _
+  unfold l4h1306_energies l4h1306_projectors D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma l4h1306_jointLaw
   fin_cases x <;> fin_cases y <;>
     norm_num [Fintype.sum_prod_type, Fin.sum_univ_succ, Matrix.kroneckerMap_apply,
       neg_mul, mul_comm ((t₂ - t₁ : ℝ) : ℂ) Complex.I] <;> ring
 
 private theorem l4h1306_consistency :
-    twoClassical l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.twoClassical l4h1306_blocks
+      D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+      D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
   intro t₁ t₂ _ _
   refine ⟨?_, ?_, ?_⟩
   · simp only [l4h1306_one_time]
@@ -212,7 +238,9 @@ private theorem l4h1306_consistency :
     fin_cases x <;> norm_num [Fin.sum_univ_succ] <;> ring
 
 private theorem l4h1306_dependence :
-    timeDependent l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.timeDependent l4h1306_blocks
+      D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+      D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
   refine ⟨0, 0, 0, Real.pi, le_refl _, le_refl _, le_refl _, Real.pi_pos.le, 0, 0, ?_⟩
   rw [l4h1306_two_time, l4h1306_two_time]
   unfold l4h1306_jointLaw
@@ -244,7 +272,8 @@ private theorem l4h1306_bathWeights_sum : HasSum l4h1306_bathWeights 1 := by
 private noncomputable def l4h1306_phase (j : Fin 3) (t : ℝ) : ℂ :=
   Complex.exp (-(Complex.I * (t : ℂ) * (j.val : ℂ)))
 
-private noncomputable def l4h1306_evolution (j : Fin 3) (t : ℝ) : ℂ →L[ℂ] ℂ :=
+private noncomputable def l4h1306_evolution (j : Fin 3) (t : ℝ) :
+    ContinuousLinearMap (RingHom.id ℂ) ℂ ℂ :=
   l4h1306_phase j t • ContinuousLinearMap.id ℂ ℂ
 
 private theorem l4h1306_evolution_apply (j : Fin 3) (t : ℝ) (z : ℂ) :
@@ -276,15 +305,24 @@ private theorem l4h1306_evolution_continuous (j : Fin 3) (z : ℂ) :
   fun_prop
 
 private theorem l4h1306_measurement_entries (j x : Fin 3) :
-    l4h1306_measurement.val j x = (!![s2, s2, 0; s2, -s2, 0; 0, 0, 1] :
+    l4h1306_measurement.val j x = (!![D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2,
+     D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2, 0;
+     D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2,
+     -D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2, 0;
+     0, 0, 1] :
       Matrix (Fin 3) (Fin 3) ℂ) j x := rfl
 
-private theorem l4h1306_amplitude_mul_self : s2 * s2 = (1 / 2 : ℂ) := by
+private theorem l4h1306_amplitude_mul_self :
+    D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 *
+      D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 = (1 / 2 : ℂ) := by
   rw [← pow_two, l4h1306_amplitude_sq]
 
-private theorem l4h1306_amplitudeNorm : Complex.normSq s2 = (1 / 2 : ℝ) := by
-  have h : (Complex.normSq s2 : ℂ) = (1 / 2 : ℂ) := calc
-    _ = s2 * star s2 := (Complex.mul_conj s2).symm
+private theorem l4h1306_amplitudeNorm :
+    Complex.normSq D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 = (1 / 2 : ℝ) := by
+  have h : (Complex.normSq D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 : ℂ) = (1 / 2 : ℂ) := calc
+    _ = D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 *
+        star D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 :=
+      (Complex.mul_conj D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2).symm
     _ = _ := by rw [l4h1306_amplitude_star, l4h1306_amplitude_mul_self]
   exact_mod_cast h
 
@@ -296,12 +334,15 @@ private theorem l4h1306_probability1 (x : Fin 3) :
 
 private theorem l4h1306_probability1_bridge (t : ℝ) (x : Fin 3) :
     (dephasingProb1 l4h1306_weights l4h1306_measurement x : ℂ) =
-      prob1 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 x t := by
+      D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob1 l4h1306_blocks
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 x t := by
   rw [l4h1306_probability1, l4h1306_one_time]
   fin_cases x <;> norm_num [Complex.ofReal_div]
 
 private noncomputable def l4h1306_amplitude (x y : Fin 3) (u : ℝ) : ℂ :=
-  ∑ k, (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) * l4h1306_phase k u
+  Finset.sum Finset.univ (fun k =>
+    (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) * l4h1306_phase k u)
 
 private theorem l4h1306_probability2_scalar (t₁ t₂ : ℝ) (x y : Fin 3) :
     dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
@@ -314,7 +355,8 @@ private theorem l4h1306_probability2_scalar (t₁ t₂ : ℝ) (x y : Fin 3) :
   congr 1
   rw [tsum_eq_single 0]
   · have hfactor :
-        (∑ k, (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) •
+        Finset.sum Finset.univ (fun k =>
+          (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) •
           l4h1306_evolution k (t₂ - t₁) (l4h1306_evolution j (t₁ - 0) (l4h1306_bathVectors 0))) =
           l4h1306_amplitude x y (t₂ - t₁) * l4h1306_phase j t₁ := by
       simp only [l4h1306_amplitude, Finset.sum_mul, l4h1306_evolution_apply,
@@ -367,7 +409,9 @@ private theorem l4h1306_interference (t : ℝ) (s : ℂ)
 private theorem l4h1306_probability2_bridge (t₁ t₂ : ℝ) (x y : Fin 3) :
     (dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
         l4h1306_weights l4h1306_measurement 0 y t₂ x t₁ : ℂ) =
-      prob2 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ := by
+      D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.prob2 l4h1306_blocks
+        D5.S3.Quantum.Dynamics.PositivePauliClockOrder.sigma
+        D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ := by
   rw [l4h1306_probability2_scalar, l4h1306_two_time, Complex.ofReal_mul,
     l4h1306_probability1, l4h1306_amplitude_formula]
   have plus := l4h1306_interference (t₂ - t₁) 1 (by simp) (by norm_num)
@@ -381,11 +425,15 @@ private theorem l4h1306_probability2_bridge (t₁ t₂ : ℝ) (x y : Fin 3) :
     norm_num [l4h1306_jointLaw, l4h1306_scalarAmplitudes, Complex.ofReal_div, plus, minus, spectator] <;> ring
 
 private theorem l4h1306_frozen_consistency (t₁ t₂ : ℝ) (h₁ : 0 ≤ t₁) (h₂ : t₁ ≤ t₂) :
-    (∑ x, dephasingProb1 l4h1306_weights l4h1306_measurement x) = 1 ∧
-    (∀ y, (∑ x, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights
-      l4h1306_measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights l4h1306_measurement y) ∧
-    (∀ x, (∑ y, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights
-      l4h1306_measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights l4h1306_measurement x) := by
+    Finset.sum Finset.univ (fun x => dephasingProb1 l4h1306_weights l4h1306_measurement x) = 1 ∧
+    (∀ y, Finset.sum Finset.univ (fun x =>
+      dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+        l4h1306_weights l4h1306_measurement 0 y t₂ x t₁) =
+          dephasingProb1 l4h1306_weights l4h1306_measurement y) ∧
+    (∀ x, Finset.sum Finset.univ (fun y =>
+      dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+        l4h1306_weights l4h1306_measurement 0 y t₂ x t₁) =
+          dephasingProb1 l4h1306_weights l4h1306_measurement x) := by
   obtain ⟨hn, hy, hx⟩ := l4h1306_consistency t₁ t₂ h₁ h₂
   refine ⟨?_, ?_, ?_⟩
   · apply Complex.ofReal_injective
@@ -430,8 +478,11 @@ private theorem l4h1306_non_fourier : ¬ dephasingFourierMeasurement l4h1306_mea
 private theorem l4h1306_frozen_incompatible :
     dephasingNotFullyCompatible l4h1306_measurement := by
   refine ⟨0, 0, ?_⟩
-  change measurementProjector l4h1306_measurement 0 * Matrix.single 0 0 1 ≠
-    Matrix.single 0 0 1 * measurementProjector l4h1306_measurement 0
+  change
+    D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector l4h1306_measurement 0 *
+      Matrix.single 0 0 1 ≠
+    Matrix.single 0 0 1 *
+      D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation.measurementProjector l4h1306_measurement 0
   rw [l4h1306_projector_formula]
   intro heq
   have hoff := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M 0 1) heq
