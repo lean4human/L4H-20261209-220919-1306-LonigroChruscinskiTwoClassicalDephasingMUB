@@ -10,8 +10,6 @@ laws for this measurement. The bridge below uses the positive-energy sector as
 a scalar Hilbert bath and proves agreement with the upstream joint laws.
 -/
 
-noncomputable section
-
 open scoped BigOperators
 open D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
 open D5.S3.Quantum.Foundation
@@ -30,11 +28,11 @@ open private one_time in consistency
 open private two_time in consistency
 open private jointLaw in two_time
 
-private def l4h1306_weights : Fin 3 → ℝ := ![1/2, 1/3, 1/6]
+private noncomputable def l4h1306_weights : Fin 3 → ℝ := ![1/2, 1/3, 1/6]
 
-private def l4h1306_bathWeights (n : ℕ) : ℝ := if n = 0 then 1 else 0
+private noncomputable def l4h1306_bathWeights (n : ℕ) : ℝ := if n = 0 then 1 else 0
 
-private def l4h1306_bathVectors (_ : ℕ) : ℂ := 1
+private noncomputable def l4h1306_bathVectors (_ : ℕ) : ℂ := 1
 
 private theorem l4h1306_bathWeights_sum : HasSum l4h1306_bathWeights 1 := by
   classical
@@ -51,10 +49,10 @@ private theorem l4h1306_bathWeights_sum : HasSum l4h1306_bathWeights 1 := by
     · intro n hn
       simp [l4h1306_bathWeights, hn]
 
-private def l4h1306_phase (j : Fin 3) (t : ℝ) : ℂ :=
+private noncomputable def l4h1306_phase (j : Fin 3) (t : ℝ) : ℂ :=
   Complex.exp (-(Complex.I * (t : ℂ) * (j.val : ℂ)))
 
-private def l4h1306_evolution (j : Fin 3) (t : ℝ) : ℂ →L[ℂ] ℂ :=
+private noncomputable def l4h1306_evolution (j : Fin 3) (t : ℝ) : ℂ →L[ℂ] ℂ :=
   l4h1306_phase j t • ContinuousLinearMap.id ℂ ℂ
 
 private theorem l4h1306_evolution_apply (j : Fin 3) (t : ℝ) (z : ℂ) :
@@ -111,7 +109,7 @@ private theorem l4h1306_probability1_bridge (t : ℝ) (x : Fin 3) :
   rw [l4h1306_probability1, one_time]
   fin_cases x <;> norm_num [Complex.ofReal_div]
 
-private def l4h1306_amplitude (x y : Fin 3) (u : ℝ) : ℂ :=
+private noncomputable def l4h1306_amplitude (x y : Fin 3) (u : ℝ) : ℂ :=
   ∑ k, (star (measurement.val k y) * measurement.val k x) * l4h1306_phase k u
 
 private theorem l4h1306_probability2_scalar (t₁ t₂ : ℝ) (x y : Fin 3) :
@@ -136,7 +134,7 @@ private theorem l4h1306_probability2_scalar (t₁ t₂ : ℝ) (x y : Fin 3) :
   · intro n hn
     simp [l4h1306_bathWeights, hn]
 
-private def l4h1306_scalarAmplitudes (u : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
+private noncomputable def l4h1306_scalarAmplitudes (u : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
   let z := Complex.exp (-(Complex.I * (u : ℂ)))
   !![(1 + z) / 2, (1 - z) / 2, 0;
      (1 - z) / 2, (1 + z) / 2, 0;
@@ -255,7 +253,5 @@ private theorem l4h1306_refutation : ¬ wishpool_target_prop := by
       norm_num [Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_succ,
         l4h1306_measurement_entries, amplitude_star, l4h1306_amplitude_mul_self] at hoff
 
-end
-
-theorem wishpool_solution : ¬ wishpool_target_prop :=
+theorem wishpool_disproof : ¬ wishpool_target_prop :=
   l4h1306_refutation
