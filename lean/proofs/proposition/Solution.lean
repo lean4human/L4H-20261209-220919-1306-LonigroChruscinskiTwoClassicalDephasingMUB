@@ -3,31 +3,224 @@ import Target
 import D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
 
 /-!
-The witness in DephasingTwoClassicalityBlockRefutation.result refutes the frozen
-Fourier conclusion. Its matrix model uses an equally weighted bath with two
-sectors of opposite energies. Each sector produces the same one- and two-time
-laws for this measurement. The bridge below uses the positive-energy sector as
-a scalar Hilbert bath and proves agreement with the upstream joint laws.
+The block witness and matrix probability calculations are adapted from
+the trureturing contributors at The Omega Institute (Apache-2.0).
+https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Quantum/Decoherence/DephasingTwoClassicalityBlockRefutation.lean#L100-L333
+License text at https://www.apache.org/licenses/LICENSE-2.0
+
+The target uses a scalar Hilbert bath with phases from the positive-energy
+sector of the matrix model. The one- and two-time bridge lemmas identify its
+probabilities with the trace laws computed for the equally weighted
+two-sector bath. A zero entry of the block measurement then rules out
+equation (32) of Lonigro and Chruściński.
 -/
 
-open scoped BigOperators
+open scoped BigOperators ComplexOrder Kronecker Matrix
 open D5.S3.Quantum.Decoherence.DephasingTwoClassicalityBlockRefutation
+open D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics
+open D5.S3.Quantum.PureState.PureStateHandshake
+open D5.S3.Quantum.FiniteDimensional (qubitZ)
 open D5.S3.Quantum.Foundation
+open D5.S3.Quantum.RandomCircuits
 open D5.S3.Quantum.Dynamics.PositivePauliClockOrder (sigma)
 open D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence (s2)
 
-open private blocks in result
-open private measurement in result
-open private consistency in result
-open private dependence in result
-open private incompatible in result
-open private measurement_unitary in measurement
-open private amplitude_star in measurement_unitary
-open private amplitude_sq in measurement_unitary
-open private one_time in consistency
-open private two_time in consistency
-open private jointLaw in two_time
+-- The block witness and its trace laws, using the upstream public definitions.
+private noncomputable def l4h1306_blocks : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ :=
+  ![0, qubitZ, (2 : ℂ) • qubitZ]
 
+private noncomputable def l4h1306_measurementRaw : Matrix (Fin 3) (Fin 3) ℂ :=
+  !![s2, s2, 0; s2, -s2, 0; 0, 0, 1]
+
+private theorem l4h1306_measurementRaw_eq_hadamard :
+    l4h1306_measurementRaw = HaarTwoCopyTwirl.Hadamard.hadamard (0 : Fin 3) 1 s2 := by
+  rw [l4h1306_measurementRaw.eq_1]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [HaarTwoCopyTwirl.Hadamard.hadamard,
+      Matrix.single_apply, Matrix.one_apply] <;> ring
+
+private theorem l4h1306_amplitude_star : star s2 = s2 := by
+  unfold s2
+  simp
+
+private theorem l4h1306_amplitude_sq : s2 ^ 2 = (1 / 2 : ℂ) := by
+  have h := D5.S3.Observer.Existence.EmpiricalReflexiveSeparation.complex_sqrt_two_sq
+  unfold s2
+  rw [Complex.ofReal_div, Complex.ofReal_ofNat, div_pow, h]
+  norm_num
+
+private theorem l4h1306_measurement_unitary :
+    l4h1306_measurementRaw ∈ Matrix.unitaryGroup (Fin 3) ℂ := by
+  rw [l4h1306_measurementRaw_eq_hadamard]
+  apply HaarTwoCopyTwirl.Hadamard.hadamard_unitary (0 : Fin 3) 1 (by decide) s2 l4h1306_amplitude_star
+  linear_combination 2 * l4h1306_amplitude_sq
+
+private noncomputable def l4h1306_measurement : Matrix.unitaryGroup (Fin 3) ℂ :=
+  ⟨l4h1306_measurementRaw, l4h1306_measurement_unitary⟩
+
+private noncomputable def l4h1306_projectors (x : Fin 3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  ![!![1/2, 1/2, 0; 1/2, 1/2, 0; 0, 0, 0],
+    !![1/2, -1/2, 0; -1/2, 1/2, 0; 0, 0, 0],
+    !![0, 0, 0; 0, 0, 0; 0, 0, 1]] x
+
+private theorem l4h1306_projector_formula (x : Fin 3) :
+    measurementProjector l4h1306_measurement x = l4h1306_projectors x := by
+  unfold measurementProjector rankOneDensity
+  ext i j
+  change l4h1306_measurementRaw i x * star (l4h1306_measurementRaw j x) = l4h1306_projectors x i j
+  unfold l4h1306_measurementRaw l4h1306_projectors
+  fin_cases x <;> fin_cases i <;> fin_cases j <;>
+    norm_num [l4h1306_amplitude_star, star_neg] <;>
+    linear_combination l4h1306_amplitude_sq
+
+private noncomputable def l4h1306_energies (k : Fin 3 × Fin 2) : ℂ := (k.1 : ℂ) * ![1, -1] k.2
+
+private theorem l4h1306_hamiltonian_diagonal :
+    hamiltonian l4h1306_blocks = Matrix.diagonal l4h1306_energies := by
+  ext ⟨i, b⟩ ⟨j, c⟩
+  unfold hamiltonian basisProjector l4h1306_blocks l4h1306_energies
+  fin_cases i <;> fin_cases b <;> fin_cases j <;> fin_cases c <;>
+    norm_num [qubitZ, Fin.sum_univ_succ, Matrix.sum_apply,
+      Matrix.kronecker_apply, Matrix.single_apply, Matrix.diagonal_apply]
+
+private theorem l4h1306_propagator_diagonal (t : ℝ) :
+    propagator l4h1306_blocks t =
+      Matrix.diagonal (fun k => Complex.exp (-(t : ℂ) * Complex.I * l4h1306_energies k)) := by
+  unfold propagator
+  rw [l4h1306_hamiltonian_diagonal, ← Matrix.diagonal_smul, Matrix.exp_diagonal]
+  congr 1
+  ext k
+  simp only [Pi.coe_exp, Pi.smul_apply, smul_eq_mul, ← Complex.exp_eq_exp_ℂ]
+
+private theorem l4h1306_evolution_entries (t : ℝ)
+    (X : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) (i j : Fin 3 × Fin 2) :
+    unitaryEvolution (propagator l4h1306_blocks t) X i j =
+      Complex.exp (-(t : ℂ) * Complex.I * (l4h1306_energies i - l4h1306_energies j)) * X i j := by
+  have hj : star (l4h1306_energies j) = l4h1306_energies j := by
+    rcases j with ⟨j, b⟩
+    unfold l4h1306_energies
+    fin_cases j <;> fin_cases b <;> norm_num
+  unfold unitaryEvolution
+  rw [l4h1306_propagator_diagonal, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    Matrix.mul_diagonal, Matrix.diagonal_mul]
+  simp only [Pi.star_apply]
+  have hc : star (Complex.exp (-(t : ℂ) * Complex.I * l4h1306_energies j)) =
+      Complex.exp ((t : ℂ) * Complex.I * l4h1306_energies j) := by
+    change (starRingEnd ℂ) (Complex.exp (-(t : ℂ) * Complex.I * l4h1306_energies j)) = _
+    rw [← Complex.exp_conj]
+    congr 1
+    have hj' : (starRingEnd ℂ) (l4h1306_energies j) = l4h1306_energies j := hj
+    simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I, hj']
+    ring
+  rw [hc]
+  calc
+    _ = (Complex.exp (-(t : ℂ) * Complex.I * l4h1306_energies i) *
+        Complex.exp ((t : ℂ) * Complex.I * l4h1306_energies j)) * X i j := by ring
+    _ = _ := by
+      rw [← Complex.exp_add]
+      congr 2
+      ring
+
+private theorem l4h1306_initial_stationary (t : ℝ) :
+    unitaryEvolution (propagator l4h1306_blocks t) (FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma) =
+      FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma := by
+  ext ⟨i, b⟩ ⟨j, c⟩
+  rw [l4h1306_evolution_entries]
+  unfold FuchsLogarithmBasisRefutation.rho0 sigma
+  fin_cases i <;> fin_cases b <;> fin_cases j <;> fin_cases c <;>
+    norm_num [Matrix.kronecker_apply, Matrix.diagonal_apply]
+
+private theorem l4h1306_post_measurement (x : Fin 3) :
+    luders l4h1306_measurement x (FuchsLogarithmBasisRefutation.rho0 ⊗ₖ sigma) =
+      ![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma) := by
+  unfold luders
+  rw [l4h1306_projector_formula, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
+    one_mul, mul_one, ← Matrix.smul_kronecker]
+  congr 1
+  ext i j
+  change (∑ k : Fin 3, (∑ l : Fin 3, l4h1306_projectors x i l * FuchsLogarithmBasisRefutation.rho0 l k) *
+    l4h1306_projectors x k j) = ![(5/12 : ℂ), 5/12, 1/6] x * l4h1306_projectors x i j
+  unfold l4h1306_projectors FuchsLogarithmBasisRefutation.rho0
+  fin_cases x <;> fin_cases i <;> fin_cases j <;>
+    norm_num [Fin.sum_univ_succ, Matrix.diagonal_apply]
+
+private theorem l4h1306_one_time (t : ℝ) (y : Fin 3) :
+    prob1 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t =
+      ![(5/12 : ℂ), 5/12, 1/6] y := by
+  unfold prob1
+  rw [l4h1306_initial_stationary, l4h1306_post_measurement, Matrix.trace_smul, Matrix.trace_kronecker]
+  unfold Matrix.trace l4h1306_projectors sigma
+  fin_cases y <;> norm_num [Fin.sum_univ_succ]
+
+private noncomputable def l4h1306_jointLaw (u : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
+  let a := 5 * (2 + Complex.exp (Complex.I * (u : ℂ)) +
+    Complex.exp (-(Complex.I * (u : ℂ)))) / 48
+  let b := 5 * (2 - Complex.exp (Complex.I * (u : ℂ)) -
+    Complex.exp (-(Complex.I * (u : ℂ)))) / 48
+  !![a, b, 0; b, a, 0; 0, 0, 1/6]
+
+private theorem l4h1306_luders_trace (y : Fin 3)
+    (X : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) :
+    Matrix.trace (luders l4h1306_measurement y X) =
+      Matrix.trace ((l4h1306_projectors y ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * X) := by
+  have hv : star (fun i => l4h1306_measurement.val i y) ⬝ᵥ (fun i => l4h1306_measurement.val i y) = 1 := by
+    have hh := congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ => A y y)
+      (Matrix.UnitaryGroup.star_mul_self l4h1306_measurement)
+    unfold dotProduct
+    simpa only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply_eq, Pi.star_apply] using hh
+  have hp := (pure_state_handshake (fun i => l4h1306_measurement.val i y) hv 0).1
+  change measurementProjector l4h1306_measurement y * measurementProjector l4h1306_measurement y =
+    measurementProjector l4h1306_measurement y at hp
+  rw [l4h1306_projector_formula] at hp
+  unfold luders
+  rw [l4h1306_projector_formula, Matrix.trace_mul_cycle, ← Matrix.mul_kronecker_mul, hp, one_mul]
+
+private theorem l4h1306_two_time (t₁ t₂ : ℝ) (x y : Fin 3) :
+    prob2 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ =
+      l4h1306_jointLaw (t₂ - t₁) y x := by
+  unfold prob2
+  rw [l4h1306_initial_stationary, l4h1306_post_measurement, l4h1306_luders_trace]
+  have he : unitaryEvolution (propagator l4h1306_blocks (t₂ - t₁))
+      (![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma)) =
+      fun i j => Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I * (l4h1306_energies i - l4h1306_energies j)) *
+        (![(5/12 : ℂ), 5/12, 1/6] x • (l4h1306_projectors x ⊗ₖ sigma)) i j := by
+    ext i j
+    exact l4h1306_evolution_entries _ _ i j
+  rw [he]
+  change (∑ i : Fin 3 × Fin 2, ∑ j : Fin 3 × Fin 2,
+    (l4h1306_projectors y i.1 j.1 * (1 : Matrix (Fin 2) (Fin 2) ℂ) i.2 j.2) *
+      (Complex.exp (-((t₂ - t₁ : ℝ) : ℂ) * Complex.I * (l4h1306_energies j - l4h1306_energies i)) *
+        (![(5/12 : ℂ), 5/12, 1/6] x * (l4h1306_projectors x j.1 i.1 * sigma j.2 i.2)))) = _
+  unfold l4h1306_energies l4h1306_projectors sigma l4h1306_jointLaw
+  fin_cases x <;> fin_cases y <;>
+    norm_num [Fintype.sum_prod_type, Fin.sum_univ_succ, Matrix.kroneckerMap_apply,
+      neg_mul, mul_comm ((t₂ - t₁ : ℝ) : ℂ) Complex.I] <;> ring
+
+private theorem l4h1306_consistency :
+    twoClassical l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
+  intro t₁ t₂ _ _
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [l4h1306_one_time]
+    norm_num [Fin.sum_univ_succ]
+  · intro y
+    simp only [l4h1306_two_time, l4h1306_one_time]
+    unfold l4h1306_jointLaw
+    fin_cases y <;> norm_num [Fin.sum_univ_succ] <;> ring
+  · intro x
+    simp only [l4h1306_two_time, l4h1306_one_time]
+    unfold l4h1306_jointLaw
+    fin_cases x <;> norm_num [Fin.sum_univ_succ] <;> ring
+
+private theorem l4h1306_dependence :
+    timeDependent l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 := by
+  refine ⟨0, 0, 0, Real.pi, le_refl _, le_refl _, le_refl _, Real.pi_pos.le, 0, 0, ?_⟩
+  rw [l4h1306_two_time, l4h1306_two_time]
+  unfold l4h1306_jointLaw
+  norm_num [Complex.exp_neg, mul_comm Complex.I (Real.pi : ℂ),
+    Complex.exp_pi_mul_I]
+
+-- The scalar realization and its comparison with the trace laws.
 private noncomputable def l4h1306_weights : Fin 3 → ℝ := ![1/2, 1/3, 1/6]
 
 private noncomputable def l4h1306_bathWeights (n : ℕ) : ℝ := if n = 0 then 1 else 0
@@ -71,9 +264,7 @@ private theorem l4h1306_evolution_add (j : Fin 3) (s t : ℝ) (z : ℂ) :
   have hphase : l4h1306_phase j (s + t) = l4h1306_phase j s * l4h1306_phase j t := by
     unfold l4h1306_phase
     rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
+    congr 1 <;> push_cast <;> ring
   simp only [l4h1306_evolution_apply, hphase, mul_assoc]
 
 private theorem l4h1306_evolution_norm (j : Fin 3) (t : ℝ) (z : ℂ) :
@@ -86,46 +277,49 @@ private theorem l4h1306_evolution_continuous (j : Fin 3) (z : ℂ) :
   fun_prop
 
 private theorem l4h1306_measurement_entries (j x : Fin 3) :
-    measurement.val j x = (!![s2, s2, 0; s2, -s2, 0; 0, 0, 1] :
+    l4h1306_measurement.val j x = (!![s2, s2, 0; s2, -s2, 0; 0, 0, 1] :
       Matrix (Fin 3) (Fin 3) ℂ) j x := rfl
 
 private theorem l4h1306_amplitude_mul_self : s2 * s2 = (1 / 2 : ℂ) := by
-  rw [← pow_two, amplitude_sq]
+  rw [← pow_two, l4h1306_amplitude_sq]
 
 private theorem l4h1306_amplitudeNorm : Complex.normSq s2 = (1 / 2 : ℝ) := by
   have h : (Complex.normSq s2 : ℂ) = (1 / 2 : ℂ) := calc
     _ = s2 * star s2 := (Complex.mul_conj s2).symm
-    _ = _ := by rw [amplitude_star, l4h1306_amplitude_mul_self]
+    _ = _ := by rw [l4h1306_amplitude_star, l4h1306_amplitude_mul_self]
   exact_mod_cast h
 
 private theorem l4h1306_probability1 (x : Fin 3) :
-    dephasingProb1 l4h1306_weights measurement x = ![(5/12 : ℝ), 5/12, 1/6] x := by
+    dephasingProb1 l4h1306_weights l4h1306_measurement x = ![(5/12 : ℝ), 5/12, 1/6] x := by
   fin_cases x <;>
-    norm_num [dephasingProb1, l4h1306_weights, Fin.sum_univ_succ, l4h1306_measurement_entries, l4h1306_amplitudeNorm]
+    norm_num [dephasingProb1, l4h1306_weights, Fin.sum_univ_succ,
+      l4h1306_measurement_entries, l4h1306_amplitudeNorm]
 
 private theorem l4h1306_probability1_bridge (t : ℝ) (x : Fin 3) :
-    (dephasingProb1 l4h1306_weights measurement x : ℂ) =
-      prob1 blocks sigma FuchsLogarithmBasisRefutation.rho0 measurement 0 x t := by
-  rw [l4h1306_probability1, one_time]
+    (dephasingProb1 l4h1306_weights l4h1306_measurement x : ℂ) =
+      prob1 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 x t := by
+  rw [l4h1306_probability1, l4h1306_one_time]
   fin_cases x <;> norm_num [Complex.ofReal_div]
 
 private noncomputable def l4h1306_amplitude (x y : Fin 3) (u : ℝ) : ℂ :=
-  ∑ k, (star (measurement.val k y) * measurement.val k x) * l4h1306_phase k u
+  ∑ k, (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) * l4h1306_phase k u
 
 private theorem l4h1306_probability2_scalar (t₁ t₂ : ℝ) (x y : Fin 3) :
-    dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights measurement 0 y t₂ x t₁ =
-      dephasingProb1 l4h1306_weights measurement x * Complex.normSq (l4h1306_amplitude x y (t₂ - t₁)) := by
+    dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+        l4h1306_weights l4h1306_measurement 0 y t₂ x t₁ =
+      dephasingProb1 l4h1306_weights l4h1306_measurement x *
+        Complex.normSq (l4h1306_amplitude x y (t₂ - t₁)) := by
   unfold dephasingProb2 dephasingProb1
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl (fun j _ => ?_)
   congr 1
   rw [tsum_eq_single 0]
   · have hfactor :
-        (∑ k, (star (measurement.val k y) * measurement.val k x) •
+        (∑ k, (star (l4h1306_measurement.val k y) * l4h1306_measurement.val k x) •
           l4h1306_evolution k (t₂ - t₁) (l4h1306_evolution j (t₁ - 0) (l4h1306_bathVectors 0))) =
           l4h1306_amplitude x y (t₂ - t₁) * l4h1306_phase j t₁ := by
-      simp only [l4h1306_amplitude, Finset.sum_mul, l4h1306_evolution_apply, l4h1306_bathVectors, sub_zero, mul_one,
-        smul_eq_mul]
+      simp only [l4h1306_amplitude, Finset.sum_mul, l4h1306_evolution_apply,
+        l4h1306_bathVectors, sub_zero, mul_one, smul_eq_mul]
       apply Finset.sum_congr rfl
       intro k _
       ring
@@ -143,8 +337,9 @@ private noncomputable def l4h1306_scalarAmplitudes (u : ℝ) : Matrix (Fin 3) (F
 private theorem l4h1306_amplitude_formula (t : ℝ) (x y : Fin 3) :
     l4h1306_amplitude x y t = l4h1306_scalarAmplitudes t y x := by
   fin_cases x <;> fin_cases y <;>
-    norm_num [l4h1306_amplitude, l4h1306_scalarAmplitudes, Fin.sum_univ_succ, l4h1306_measurement_entries,
-      amplitude_star, star_neg, neg_mul, mul_neg, l4h1306_amplitude_mul_self, l4h1306_phase] <;> ring
+    norm_num [l4h1306_amplitude, l4h1306_scalarAmplitudes, Fin.sum_univ_succ,
+      l4h1306_measurement_entries, l4h1306_amplitude_star, star_neg, neg_mul, mul_neg,
+      l4h1306_amplitude_mul_self, l4h1306_phase] <;> ring
 
 private theorem l4h1306_interference (t : ℝ) (s : ℂ)
     (hreal : (starRingEnd ℂ) s = s) (hsq : s * s = 1) :
@@ -171,9 +366,11 @@ private theorem l4h1306_interference (t : ℝ) (s : ℂ)
       ring
 
 private theorem l4h1306_probability2_bridge (t₁ t₂ : ℝ) (x y : Fin 3) :
-    (dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights measurement 0 y t₂ x t₁ : ℂ) =
-      prob2 blocks sigma FuchsLogarithmBasisRefutation.rho0 measurement 0 y t₂ x t₁ := by
-  rw [l4h1306_probability2_scalar, two_time, Complex.ofReal_mul, l4h1306_probability1, l4h1306_amplitude_formula]
+    (dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+        l4h1306_weights l4h1306_measurement 0 y t₂ x t₁ : ℂ) =
+      prob2 l4h1306_blocks sigma FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ := by
+  rw [l4h1306_probability2_scalar, l4h1306_two_time, Complex.ofReal_mul,
+    l4h1306_probability1, l4h1306_amplitude_formula]
   have plus := l4h1306_interference (t₂ - t₁) 1 (by simp) (by norm_num)
   have minus := l4h1306_interference (t₂ - t₁) (-1) (by simp) (by norm_num)
   simp only [one_mul] at plus
@@ -182,15 +379,15 @@ private theorem l4h1306_probability2_bridge (t₁ t₂ : ℝ) (x y : Fin 3) :
     rw [Complex.normSq_eq_norm_sq, l4h1306_phase_norm]
     norm_num
   fin_cases x <;> fin_cases y <;>
-    norm_num [jointLaw, l4h1306_scalarAmplitudes, Complex.ofReal_div, plus, minus, spectator] <;> ring
+    norm_num [l4h1306_jointLaw, l4h1306_scalarAmplitudes, Complex.ofReal_div, plus, minus, spectator] <;> ring
 
 private theorem l4h1306_frozen_consistency (t₁ t₂ : ℝ) (h₁ : 0 ≤ t₁) (h₂ : t₁ ≤ t₂) :
-    (∑ x, dephasingProb1 l4h1306_weights measurement x) = 1 ∧
+    (∑ x, dephasingProb1 l4h1306_weights l4h1306_measurement x) = 1 ∧
     (∀ y, (∑ x, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights
-      measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights measurement y) ∧
+      l4h1306_measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights l4h1306_measurement y) ∧
     (∀ x, (∑ y, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights
-      measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights measurement x) := by
-  obtain ⟨hn, hy, hx⟩ := consistency t₁ t₂ h₁ h₂
+      l4h1306_measurement 0 y t₂ x t₁) = dephasingProb1 l4h1306_weights l4h1306_measurement x) := by
+  obtain ⟨hn, hy, hx⟩ := l4h1306_consistency t₁ t₂ h₁ h₂
   refine ⟨?_, ?_, ?_⟩
   · apply Complex.ofReal_injective
     push_cast
@@ -206,15 +403,17 @@ private theorem l4h1306_frozen_consistency (t₁ t₂ : ℝ) (h₁ : 0 ≤ t₁)
 
 private theorem l4h1306_frozen_dependence :
     ∃ t₁ t₂ t₁' t₂' : ℝ, 0 ≤ t₁ ∧ t₁ ≤ t₂ ∧ 0 ≤ t₁' ∧ t₁' ≤ t₂' ∧
-      ∃ x y, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights measurement 0 y t₂ x t₁ ≠
-        dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights measurement 0 y t₂' x t₁' := by
-  obtain ⟨t₁, t₂, t₁', t₂', h₁, h₂, h₁', h₂', x, y, hneq⟩ := dependence
+      ∃ x y, dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+          l4h1306_weights l4h1306_measurement 0 y t₂ x t₁ ≠
+        dephasingProb2 l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+          l4h1306_weights l4h1306_measurement 0 y t₂' x t₁' := by
+  obtain ⟨t₁, t₂, t₁', t₂', h₁, h₂, h₁', h₂', x, y, hneq⟩ := l4h1306_dependence
   refine ⟨t₁, t₂, t₁', t₂', h₁, h₂, h₁', h₂', x, y, ?_⟩
   intro heq
   apply hneq
   simpa only [l4h1306_probability2_bridge] using congrArg Complex.ofReal heq
 
-private theorem l4h1306_non_fourier : ¬ dephasingFourierMeasurement measurement := by
+private theorem l4h1306_non_fourier : ¬ dephasingFourierMeasurement l4h1306_measurement := by
   rintro ⟨a, c, relabel, ha, hc, hV⟩
   have ha₂ : a 2 ≠ 0 := by
     intro h
@@ -224,17 +423,28 @@ private theorem l4h1306_non_fourier : ¬ dephasingFourierMeasurement measurement
     simpa [h] using hc 0
   have hsqrt : Real.sqrt ((3 : ℕ) : ℝ) ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
   have hdenom : (Real.sqrt ((3 : ℕ) : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hsqrt
-  have hnonzero : measurement.val 2 0 ≠ 0 := by
+  have hnonzero : l4h1306_measurement.val 2 0 ≠ 0 := by
     rw [hV 2 0]
     exact mul_ne_zero (div_ne_zero (mul_ne_zero ha₂ hc₀) hdenom) (Complex.exp_ne_zero _)
   exact hnonzero (by norm_num [l4h1306_measurement_entries])
 
+private theorem l4h1306_frozen_incompatible :
+    dephasingNotFullyCompatible l4h1306_measurement := by
+  refine ⟨0, 0, ?_⟩
+  change measurementProjector l4h1306_measurement 0 * Matrix.single 0 0 1 ≠
+    Matrix.single 0 0 1 * measurementProjector l4h1306_measurement 0
+  rw [l4h1306_projector_formula]
+  intro heq
+  have hoff := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M 0 1) heq
+  norm_num [l4h1306_projectors, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_succ] at hoff
+
 private theorem l4h1306_refutation : ¬ wishpool_target_prop := by
   intro h
   apply l4h1306_non_fourier
-  refine h 3 ℂ l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors l4h1306_weights measurement 0 (by norm_num)
-    l4h1306_evolution_zero l4h1306_evolution_add l4h1306_evolution_norm l4h1306_evolution_continuous ?_ l4h1306_bathWeights_sum ?_
-    ?_ ?_ ?_ ?_ l4h1306_frozen_consistency l4h1306_frozen_dependence
+  refine h 3 ℂ l4h1306_evolution l4h1306_bathWeights l4h1306_bathVectors
+    l4h1306_weights l4h1306_measurement 0 (by norm_num) l4h1306_evolution_zero
+    l4h1306_evolution_add l4h1306_evolution_norm l4h1306_evolution_continuous
+    ?_ l4h1306_bathWeights_sum ?_ ?_ ?_ ?_ ?_ l4h1306_frozen_consistency l4h1306_frozen_dependence
   · intro n
     by_cases hn : n = 0 <;> simp [l4h1306_bathWeights, hn]
   · intro n _
@@ -245,13 +455,7 @@ private theorem l4h1306_refutation : ¬ wishpool_target_prop := by
   · intro heq
     have hzero := congrFun heq (0 : Fin 3)
     norm_num [l4h1306_weights] at hzero
-  · first
-    | exact incompatible
-    | refine ⟨0, 0, ?_⟩
-      intro heq
-      have hoff := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M 0 1) heq
-      norm_num [Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_succ,
-        l4h1306_measurement_entries, amplitude_star, l4h1306_amplitude_mul_self] at hoff
+  · exact l4h1306_frozen_incompatible
 
 theorem wishpool_disproof : ¬ wishpool_target_prop :=
   l4h1306_refutation
