@@ -28,7 +28,7 @@ private theorem l4h1306_measurementRaw_eq_hadamard :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [D5.S3.Quantum.RandomCircuits.HaarTwoCopyTwirl.Hadamard.hadamard,
-      Matrix.single_apply, Matrix.one_apply] <;> ring
+      Matrix.single_apply, Matrix.one_apply]
 
 private theorem l4h1306_amplitude_star :
     star D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 =
@@ -256,18 +256,16 @@ private noncomputable def l4h1306_bathVectors (_ : ℕ) : ℂ := 1
 
 private theorem l4h1306_bathWeights_sum : HasSum l4h1306_bathWeights 1 := by
   classical
-  first
-  | simpa [l4h1306_bathWeights, eq_comm] using (hasSum_ite_eq (0 : ℕ) (1 : ℝ))
-  | have hs : Summable l4h1306_bathWeights := by
-      apply summable_of_ne_finset_zero (s := {0})
-      intro n hn
-      have hn' : n ≠ 0 := by simpa using hn
-      simp [l4h1306_bathWeights, hn']
-    convert hs.hasSum using 1
-    rw [tsum_eq_single 0]
-    · simp [l4h1306_bathWeights]
-    · intro n hn
-      simp [l4h1306_bathWeights, hn]
+  have hs : Summable l4h1306_bathWeights := by
+    apply summable_of_ne_finset_zero (s := {0})
+    intro n hn
+    have hn' : n ≠ 0 := by simpa using hn
+    simp [l4h1306_bathWeights, hn']
+  convert hs.hasSum using 1
+  rw [tsum_eq_single 0]
+  · simp [l4h1306_bathWeights]
+  · intro n hn
+    simp [l4h1306_bathWeights, hn]
 
 private noncomputable def l4h1306_phase (j : Fin 3) (t : ℝ) : ℂ :=
   Complex.exp (-(Complex.I * (t : ℂ) * (j.val : ℂ)))
@@ -292,12 +290,14 @@ private theorem l4h1306_evolution_add (j : Fin 3) (s t : ℝ) (z : ℂ) :
   have hphase : l4h1306_phase j (s + t) = l4h1306_phase j s * l4h1306_phase j t := by
     unfold l4h1306_phase
     rw [← Complex.exp_add]
-    congr 1 <;> push_cast <;> ring
+    congr 1
+    push_cast
+    ring
   simp only [l4h1306_evolution_apply, hphase, mul_assoc]
 
 private theorem l4h1306_evolution_norm (j : Fin 3) (t : ℝ) (z : ℂ) :
     ‖l4h1306_evolution j t z‖ = ‖z‖ := by
-  simp [l4h1306_evolution_apply, norm_mul, l4h1306_phase_norm]
+  simp [l4h1306_evolution_apply, l4h1306_phase_norm]
 
 private theorem l4h1306_evolution_continuous (j : Fin 3) (z : ℂ) :
     Continuous (fun t => l4h1306_evolution j t z) := by
@@ -324,7 +324,8 @@ private theorem l4h1306_amplitudeNorm :
         star D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 :=
       (Complex.mul_conj D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2).symm
     _ = _ := by rw [l4h1306_amplitude_star, l4h1306_amplitude_mul_self]
-  exact_mod_cast h
+  apply Complex.ofReal_injective
+  simpa only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat] using h
 
 private theorem l4h1306_probability1 (x : Fin 3) :
     dephasingProb1 l4h1306_weights l4h1306_measurement x = ![(5/12 : ℝ), 5/12, 1/6] x := by
@@ -377,10 +378,14 @@ private noncomputable def l4h1306_scalarAmplitudes (u : ℝ) : Matrix (Fin 3) (F
 
 private theorem l4h1306_amplitude_formula (t : ℝ) (x y : Fin 3) :
     l4h1306_amplitude x y t = l4h1306_scalarAmplitudes t y x := by
+  have hconj :
+      (starRingEnd ℂ) D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 =
+        D5.S3.Quantum.Information.BinaryStabilizerLocalInequivalence.s2 :=
+    l4h1306_amplitude_star
   fin_cases x <;> fin_cases y <;>
     norm_num [l4h1306_amplitude, l4h1306_scalarAmplitudes, Fin.sum_univ_succ,
-      l4h1306_measurement_entries, l4h1306_amplitude_star, star_neg, neg_mul, mul_neg,
-      l4h1306_amplitude_mul_self, l4h1306_phase] <;> ring
+      l4h1306_measurement_entries, l4h1306_amplitude_star, hconj, star_neg, map_neg,
+      neg_mul, mul_neg, l4h1306_amplitude_mul_self, l4h1306_phase] <;> ring
 
 private theorem l4h1306_interference (t : ℝ) (s : ℂ)
     (hreal : (starRingEnd ℂ) s = s) (hsq : s * s = 1) :
@@ -397,10 +402,15 @@ private theorem l4h1306_interference (t : ℝ) (s : ℂ)
   have hzw : z * w = 1 := by
     dsimp [z, w]
     rw [← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
+  have hquot : (starRingEnd ℂ) ((1 + s * z) / 2) = (1 + s * w) / 2 := by
+    calc
+      _ = (starRingEnd ℂ) (1 + s * z) / (starRingEnd ℂ) 2 := map_div₀ (starRingEnd ℂ) _ _
+      _ = _ := by simp only [map_add, map_one, map_mul, map_ofNat, hreal, hconj]
   change (Complex.normSq ((1 + s * z) / 2) : ℂ) = (2 + s * w + s * z) / 4
-  rw [← Complex.mul_conj]
-  simp only [map_div, map_add, map_one, map_mul, map_ofNat, hreal, hconj]
   calc
+    _ = ((1 + s * z) / 2) * (starRingEnd ℂ) ((1 + s * z) / 2) :=
+      (Complex.mul_conj _).symm
+    _ = ((1 + s * z) / 2) * ((1 + s * w) / 2) := by rw [hquot]
     _ = (1 + s * w + s * z + (s * s) * (z * w)) / 4 := by ring
     _ = _ := by
       rw [hsq, hzw]
@@ -414,15 +424,31 @@ private theorem l4h1306_probability2_bridge (t₁ t₂ : ℝ) (x y : Fin 3) :
         D5.S3.Quantum.Foundation.FuchsLogarithmBasisRefutation.rho0 l4h1306_measurement 0 y t₂ x t₁ := by
   rw [l4h1306_probability2_scalar, l4h1306_two_time, Complex.ofReal_mul,
     l4h1306_probability1, l4h1306_amplitude_formula]
-  have plus := l4h1306_interference (t₂ - t₁) 1 (by simp) (by norm_num)
-  have minus := l4h1306_interference (t₂ - t₁) (-1) (by simp) (by norm_num)
-  simp only [one_mul] at plus
-  simp only [neg_one_mul, ← sub_eq_add_neg] at minus
+  let u := t₂ - t₁
+  let z := Complex.exp (-(Complex.I * (u : ℂ)))
+  let w := Complex.exp (Complex.I * (u : ℂ))
+  have plus : (Complex.normSq ((1 + z) / 2) : ℂ) = (2 + w + z) / 4 := by
+    simpa only [one_mul] using (l4h1306_interference u 1 (by simp) (by norm_num))
+  have minus : (Complex.normSq ((1 - z) / 2) : ℂ) = (2 - w - z) / 4 := by
+    simpa only [neg_one_mul, ← sub_eq_add_neg] using
+      (l4h1306_interference u (-1) (by simp) (by norm_num))
+  have diagonal :
+      ((5 / 12 : ℝ) : ℂ) * (Complex.normSq ((1 + z) / 2) : ℂ) = 5 * (2 + w + z) / 48 := by
+    rw [plus]
+    norm_num [Complex.ofReal_div] <;> ring
+  have offDiagonal :
+      ((5 / 12 : ℝ) : ℂ) * (Complex.normSq ((1 - z) / 2) : ℂ) = 5 * (2 - w - z) / 48 := by
+    rw [minus]
+    norm_num [Complex.ofReal_div] <;> ring
   have spectator : (Complex.normSq (l4h1306_phase 2 (t₂ - t₁)) : ℂ) = 1 := by
     rw [Complex.normSq_eq_norm_sq, l4h1306_phase_norm]
     norm_num
   fin_cases x <;> fin_cases y <;>
-    norm_num [l4h1306_jointLaw, l4h1306_scalarAmplitudes, Complex.ofReal_div, plus, minus, spectator] <;> ring
+    dsimp only [l4h1306_jointLaw, l4h1306_scalarAmplitudes] <;>
+    first
+    | exact diagonal
+    | exact offDiagonal
+    | norm_num [Complex.ofReal_div, spectator]
 
 private theorem l4h1306_frozen_consistency (t₁ t₂ : ℝ) (h₁ : 0 ≤ t₁) (h₂ : t₁ ≤ t₂) :
     Finset.sum Finset.univ (fun x => dephasingProb1 l4h1306_weights l4h1306_measurement x) = 1 ∧
